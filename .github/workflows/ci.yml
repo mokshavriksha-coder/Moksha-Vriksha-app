@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android:
     name: Android build and unit tests
@@ -36,6 +40,8 @@ jobs:
           test -f web/app.js
           test -f web/service-worker.js
           test -f web/manifest.webmanifest
-          node -e "JSON.parse(require('fs').readFileSync('web/manifest.webmanifest','utf8'))"
+          test -f web/icon.svg
+          node -e "const m=JSON.parse(require('fs').readFileSync('web/manifest.webmanifest','utf8')); if (!m.name || !m.start_url || !m.icons?.length) process.exit(1)"
           grep -q 'service-worker.js' web/app.js
           grep -q '#E87516' web/styles.css
+          grep -q 'manifest.webmanifest' web/index.html
