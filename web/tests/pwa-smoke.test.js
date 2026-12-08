@@ -22,13 +22,15 @@ test("HTML links manifest, icon, stylesheet, and app script", () => {
   assert.match(html, /src="\/app\.js"/);
   assert.match(html, /data-kn=/);
   assert.match(html, /data-en=/);
+  assert.match(html, /<html lang="kn">/);
 });
 
-test("language toggle updates language and translated content", () => {
+test("language toggle updates language, translated content, and accessible name", () => {
   const script = read("app.js");
   assert.match(script, /setLanguage\(language === "kn" \? "en" : "kn"\)/);
   assert.match(script, /document\.documentElement\.lang = language/);
   assert.match(script, /element\.dataset\[language\]/);
+  assert.match(script, /languageToggle\.setAttribute\("aria-label"/);
 });
 
 test("service worker caches app shell and limits fetch handling to same-origin GETs", () => {
@@ -37,6 +39,11 @@ test("service worker caches app shell and limits fetch handling to same-origin G
   assert.match(worker, /event\.request\.method !== "GET"/);
   assert.match(worker, /requestUrl\.origin !== self\.location\.origin/);
   assert.match(worker, /caches\.match\("\/index\.html"\)/);
+});
+
+test("service worker version changes when the shell cache is revised", () => {
+  const worker = read("service-worker.js");
+  assert.match(worker, /const CACHE_NAME = "moksha-vriksha-pwa-v\d+"/);
 });
 
 test("brand palette tokens are present", () => {
@@ -64,4 +71,12 @@ test("every bilingual content node provides both language values", () => {
   for (const [node] of bilingualNodes) {
     assert.match(node, /data-en="/, `Missing English translation on: ${node}`);
   }
+});
+
+test("starter shell does not present an unverified payment as successful", () => {
+  const html = read("index.html");
+  const script = read("app.js");
+  const combined = `${html}\n${script}`;
+  assert.doesNotMatch(combined, /payment\s+(?:verified|successful|successfully\s+completed)/i);
+  assert.doesNotMatch(combined, /receipt\s+(?:generated|issued)/i);
 });
