@@ -45,3 +45,23 @@ test("brand palette tokens are present", () => {
     assert.ok(css.includes(color), `Missing brand color ${color}`);
   }
 });
+
+test("starter page keeps accessible landmarks and named controls", () => {
+  const html = read("index.html");
+  assert.match(html, /<header\b/);
+  assert.match(html, /<main\b/);
+  assert.match(html, /<footer\b/);
+  assert.match(html, /<h1\b/);
+  assert.match(html, /id="language-toggle"[^>]*aria-label=/);
+  assert.match(html, /id="install-help"[^>]*type="button"/);
+  assert.match(html, /id="install-message"[^>]*aria-live="polite"/);
+});
+
+test("every bilingual content node provides both language values", () => {
+  const html = read("index.html");
+  const bilingualNodes = [...html.matchAll(/<[^>]+data-kn="[^"]*"[^>]*>/g)];
+  assert.ok(bilingualNodes.length > 0, "Expected bilingual content nodes");
+  for (const [node] of bilingualNodes) {
+    assert.match(node, /data-en="/, `Missing English translation on: ${node}`);
+  }
+});
