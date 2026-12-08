@@ -1,0 +1,11 @@
+{
+  "name": "Moksha Vriksha",
+  "short_name": "Moksha Vriksha",
+  "description": "Moksha Vriksha seva information",
+  "lang": "kn",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#E87516"
+}
