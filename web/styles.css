@@ -12,7 +12,8 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--white); color: var(--ink); }
 .site-header { display:flex; align-items:center; gap:.8rem; padding:1rem clamp(1rem,5vw,3rem); border-bottom:1px solid var(--border); }
-.brand-mark { display:grid; place-items:center; width:2.8rem; height:2.8rem; border-radius:50%; background:var(--primary); color:var(--white); font-weight:700; }
+.brand-mark { display:grid; place-items:center; flex:0 0 2.8rem; width:2.8rem; height:2.8rem; border-radius:50%; background:var(--primary); color:var(--white); font-weight:700; }
+.brand-copy { flex:1; }
 .site-header small { display:block; color:var(--muted); margin-top:.15rem; }
 main { width:min(100% - 2rem, 58rem); margin:clamp(2rem,8vw,5rem) auto; }
 .welcome { padding:clamp(1.5rem,5vw,3rem); border:1px solid var(--border); border-radius:1.5rem; background:var(--soft); }
@@ -23,5 +24,8 @@ h1 { font-size:clamp(2rem,7vw,3.5rem); line-height:1.2; margin:.4rem 0 1rem; }
 .install-panel { margin:1.5rem 0; padding:1.5rem; }
 button { background:var(--primary); color:var(--white); border:0; border-radius:.7rem; padding:.8rem 1.1rem; font:inherit; font-weight:650; cursor:pointer; }
 button:hover, button:focus-visible { background:var(--deep); }
+button:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+.language-toggle { padding:.55rem .8rem; white-space:nowrap; }
 .helper { color:var(--muted); }
 footer { padding:1.5rem; text-align:center; color:var(--muted); border-top:1px solid var(--border); }
+@media (max-width: 420px) { .site-header { gap:.5rem; padding-inline:.75rem; } .brand-mark { flex-basis:2.3rem; width:2.3rem; height:2.3rem; } .language-toggle { padding:.5rem; } }
