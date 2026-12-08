@@ -14,18 +14,29 @@ test("manifest is valid and declares an installable app shell", () => {
   assert.ok(manifest.icons.some((icon) => icon.src === "/icon.svg"));
 });
 
-test("HTML links the manifest, stylesheet, and app script", () => {
+test("HTML links manifest, icon, stylesheet, and app script", () => {
   const html = read("index.html");
   assert.match(html, /rel="manifest"/);
+  assert.match(html, /rel="icon"/);
   assert.match(html, /href="\/styles\.css"/);
   assert.match(html, /src="\/app\.js"/);
+  assert.match(html, /data-kn=/);
+  assert.match(html, /data-en=/);
 });
 
-test("service worker caches the app shell and only intercepts same-origin GETs", () => {
+test("language toggle updates language and translated content", () => {
+  const script = read("app.js");
+  assert.match(script, /setLanguage\(language === "kn" \? "en" : "kn"\)/);
+  assert.match(script, /document\.documentElement\.lang = language/);
+  assert.match(script, /element\.dataset\[language\]/);
+});
+
+test("service worker caches app shell and limits fetch handling to same-origin GETs", () => {
   const worker = read("service-worker.js");
   assert.match(worker, /caches\.open\(CACHE_NAME\)/);
   assert.match(worker, /event\.request\.method !== "GET"/);
-  assert.match(worker, /url\.origin !== self\.location\.origin/);
+  assert.match(worker, /requestUrl\.origin !== self\.location\.origin/);
+  assert.match(worker, /caches\.match\("\/index\.html"\)/);
 });
 
 test("brand palette tokens are present", () => {
