@@ -6,25 +6,27 @@
   <meta name="theme-color" content="#E87516">
   <meta name="description" content="Moksha Vriksha — seva and donation information.">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <title>Moksha Vriksha</title>
 </head>
 <body>
   <header class="site-header">
     <div class="brand-mark" aria-hidden="true">ಮ</div>
-    <div><strong>Moksha Vriksha</strong><small>ಸೇವೆ · Seva</small></div>
+    <div class="brand-copy"><strong>Moksha Vriksha</strong><small>ಸೇವೆ · Seva</small></div>
+    <button id="language-toggle" class="language-toggle" type="button" aria-label="Switch language">English</button>
   </header>
   <main>
     <section class="welcome" aria-labelledby="welcome-title">
-      <p class="eyebrow">ಮೋಕ್ಷ ವೃಕ್ಷ</p>
-      <h1 id="welcome-title">ಸೇವೆಗೆ ಸ್ವಾಗತ</h1>
-      <p class="lead">Moksha Vriksha seva information and voluntary contributions.</p>
-      <div class="notice" role="status">This PWA foundation is ready for the approved app content and verified trust/payment details.</div>
+      <p class="eyebrow" data-kn="ಮೋಕ್ಷ ವೃಕ್ಷ" data-en="Moksha Vriksha">ಮೋಕ್ಷ ವೃಕ್ಷ</p>
+      <h1 id="welcome-title" data-kn="ಸೇವೆಗೆ ಸ್ವಾಗತ" data-en="Welcome to Seva">ಸೇವೆಗೆ ಸ್ವಾಗತ</h1>
+      <p class="lead" data-kn="ಮೋಕ್ಷ ವೃಕ್ಷದ ಸೇವಾ ಮಾಹಿತಿ ಮತ್ತು ಸ್ವಯಂಪ್ರೇರಿತ ಕೊಡುಗೆಗಳು." data-en="Moksha Vriksha seva information and voluntary contributions.">ಮೋಕ್ಷ ವೃಕ್ಷದ ಸೇವಾ ಮಾಹಿತಿ ಮತ್ತು ಸ್ವಯಂಪ್ರೇರಿತ ಕೊಡುಗೆಗಳು.</p>
+      <div class="notice" role="status" data-kn="ಈ ಪ್ರಗತಿಪರ ವೆಬ್ ಆಪ್‌ನ ಮೂಲ ರೂಪ ಸಿದ್ಧವಾಗಿದೆ. ಪ್ರಕಟಿತ ವಿಷಯ ಮತ್ತು ಪರಿಶೀಲಿತ ಟ್ರಸ್ಟ್/ಪಾವತಿ ವಿವರಗಳನ್ನು ಸೇರಿಸಬೇಕಿದೆ." data-en="This PWA foundation is ready for approved content and verified trust/payment details.">ಈ ಪ್ರಗತಿಪರ ವೆಬ್ ಆಪ್‌ನ ಮೂಲ ರೂಪ ಸಿದ್ಧವಾಗಿದೆ. ಪ್ರಕಟಿತ ವಿಷಯ ಮತ್ತು ಪರಿಶೀಲಿತ ಟ್ರಸ್ಟ್/ಪಾವತಿ ವಿವರಗಳನ್ನು ಸೇರಿಸಬೇಕಿದೆ.</div>
     </section>
     <section class="install-panel">
-      <h2>Install on your device</h2>
-      <p>You can add this website to your home screen from your browser menu.</p>
-      <button id="install-help" type="button">Installation help</button>
+      <h2 data-kn="ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಸ್ಥಾಪಿಸಿ" data-en="Install on your device">ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಸ್ಥಾಪಿಸಿ</h2>
+      <p data-kn="ಬ್ರೌಸರ್ ಮೆನುವಿನಿಂದ ಈ ವೆಬ್‌ಸೈಟ್ ಅನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಬಹುದು." data-en="You can add this website to your home screen from your browser menu.">ಬ್ರೌಸರ್ ಮೆನುವಿನಿಂದ ಈ ವೆಬ್‌ಸೈಟ್ ಅನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಬಹುದು.</p>
+      <button id="install-help" type="button" data-kn="ಸ್ಥಾಪನೆ ಸಹಾಯ" data-en="Installation help">ಸ್ಥಾಪನೆ ಸಹಾಯ</button>
       <p id="install-message" class="helper" aria-live="polite"></p>
     </section>
   </main>
