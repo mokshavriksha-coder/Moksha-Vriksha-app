@@ -2,16 +2,33 @@
 
 This is a static installable/offline-capable shell. Serve it over HTTPS in production or localhost for development; service workers do not run from `file://`.
 
+## Current status
+
+**Foundation stage — not production complete.**
+
+| Area | Status |
+| --- | --- |
+| Static app shell, Kannada-first and English toggle | Implemented; source-level smoke tests pass |
+| Web app manifest and icon | Implemented; verify installability in target browsers |
+| Same-origin GET service-worker caching and offline shell fallback | Implemented; requires real-browser offline testing |
+| Automated source smoke tests | 7 tests currently pass in the recorded local run |
+| Browser/device QA and accessibility verification | Not yet completed |
+| Approved trust content and verified donation details | Awaiting confirmation |
+| Live payment initiation and server-side payment verification | Not implemented; review required |
+| Donor records, receipts, admin editing, authentication/shared data | Not implemented; design and security review required |
+
+A passing source smoke test does not establish production readiness or prove browser installability, offline behavior, or accessibility.
+
 ## Local preview
+
 From the repository root:
 `python3 -m http.server 8080 --directory web`
+
 Then open `http://localhost:8080`.
 
 ## Checks
-Run `node --test web/tests/pwa-smoke.test.js`.
 
-## Current boundary
-No live donor data, Firebase client configuration, payment initiation, payment verification, receipts, or admin editing are included. Those require an approved shared-data/auth design and security review before implementation.
+Run `node --test web/tests/pwa-smoke.test.js`, or from the repository root run `bash scripts/verify.sh --pwa-only`.
 
 ## Manual release-readiness checks
 
