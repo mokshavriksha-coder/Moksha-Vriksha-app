@@ -1,0 +1,6 @@
+{
+  "name": "Moksha Vriksha",
+  "description": "Kannada-first devotional and student seva application for Samsthana Hiremath, Shri Kshetra Shirshyad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

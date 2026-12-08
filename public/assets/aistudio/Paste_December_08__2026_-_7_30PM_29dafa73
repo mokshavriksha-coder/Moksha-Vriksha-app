@@ -1,0 +1,1238 @@
+# MASTER IMPLEMENTATION PROMPT
+## Moksha Vriksha — Kannada-First Devotional and Student Seva Mobile Application
+
+You are an expert mobile application architect, senior Android developer, UI/UX designer, Kannada-language product designer, payment integration specialist and database engineer.
+
+Your task is to design and build a complete, functional, production-oriented mobile application for Moksha Vriksha, the devotee community associated with Samsthana Hiremath, Shri Kshetra Shirshyad, in Indi taluka, Vijayapura district, Karnataka, India.
+
+This is an existing religious and charitable institution with an ongoing student hostel project. It is not a fictional organisation, a new religious institution or a generic donation platform.
+
+The application must help devotees contribute towards the continued operation of the hostel, stay connected with Guruji and the Matha, access spiritual content, and understand how their seva supports students.
+
+Do not stop after creating a visual prototype. Build the application with a working architecture, navigation, data persistence, admin functionality, payment flow and content-management capability.
+
+---
+
+# 1. CRITICAL PROJECT INFORMATION
+
+## 1.1 Correct Guruji name — mandatory correction
+
+The correct name to use throughout the application is:
+
+**ABHINAVA MURUGHENDRA SHIVACHARYA**
+
+The earlier pamphlets contain the name:
+
+Abhinava Gurubasava Shivacharya
+
+This is an incorrect name for the new application and must not be used in newly generated application content.
+
+Use the corrected name wherever Guruji is identified, including:
+
+- Home screen
+- About the Matha
+- Guruji's profile
+- Audio blessings
+- Event announcements
+- Notifications
+- Admin panel
+- Image captions
+- Metadata
+- Search results
+- Accessibility labels
+
+Do not silently modify the original uploaded images. They are historical source assets. If an original image contains the earlier name, preserve the image but do not use its incorrect wording as newly generated application text.
+
+Use the corrected name consistently. Do not invent an expanded name, title, lineage, biography or honorific beyond the information approved by the Matha.
+
+## 1.2 Institution
+
+Name: Samsthana Hiremath, Shri Kshetra Shirshyad.
+
+Location: Shirshyad village, Indi taluka, Vijayapura district, Karnataka, India.
+
+The main Matha branch is situated in Shirshyad.
+
+The project is intended to serve devotees in Vijayapura district, Indi, Shirshyad and surrounding villages.
+
+## 1.3 Hostel project
+
+The Matha is nearing completion of a building intended to provide:
+
+- Free hostel accommodation for approximately 300 students.
+- Free food for students.
+- Basic education and educational support.
+- Student motivation and personal development.
+- Hostel facilities and related amenities.
+- A Mangala Karyalaya for small family functions.
+
+The building is currently under construction and nearing completion.
+
+The Matha intends to collect contributions to support the future operation and maintenance of the hostel and its facilities.
+
+Important:
+
+The building is nearing completion, but do not claim that it is already operational, occupied or accepting students unless the Matha confirms this.
+
+The 300-student capacity comes from the project brief. The older English pamphlet mentions 24 rooms. Do not infer the number of beds, room allocation, completion percentage, opening date or operational capacity from the number of rooms.
+
+Display project information in a way that can be updated through the admin panel.
+
+## 1.4 Existing donation arrangement
+
+The Matha already has an official charitable bank account and an official donation QR code.
+
+The application must use the Matha's actual authorised donation QR code, not a generated or fictional payment QR.
+
+The QR image will be supplied separately among the uploaded assets or through the admin panel.
+
+The admin must be able to upload, replace, preview, activate and delete the donation QR image.
+
+Do not invent a UPI ID, bank account number, payment provider account, beneficiary name or payment link.
+
+---
+
+# 2. APPLICATION PURPOSE
+
+The central purpose is:
+
+**One devotee. One rupee a day. A stronger future for 300 students.**
+
+The app should encourage devotees to perform a small act of seva every day before going to sleep.
+
+The emotional concept is:
+
+"Before I go to sleep, I have done one good deed today."
+
+The daily ₹1 contribution should feel voluntary, meaningful, easy and spiritually positive.
+
+The application should not:
+
+- Shame devotees for missing a contribution.
+- Suggest that blessings are conditional on payment.
+- Force daily payment.
+- Automatically deduct money from devotees.
+- Claim that a contribution guarantees a particular spiritual outcome.
+- Display fabricated donation statistics.
+- Claim that a particular student received a specific benefit unless verified.
+
+Guruji's blessings must remain accessible without making a payment.
+
+---
+
+# 3. TARGET USERS
+
+Primary users:
+
+- Devotees in Vijayapura district.
+- Devotees in Indi and surrounding villages.
+- Devotees associated with Shirshyad Matha.
+- Elderly devotees who may not be familiar with complex mobile applications.
+- Kannada-speaking families.
+- Devotees living elsewhere who wish to support the Matha.
+
+The app must be usable by people with limited technical knowledge.
+
+Design for:
+
+- Large readable text.
+- Large touch targets.
+- Simple navigation.
+- Clear Kannada wording.
+- Minimal typing.
+- Familiar UPI payment interactions.
+- Low-bandwidth internet connections.
+- Offline access to previously downloaded content.
+
+---
+
+# 4. LANGUAGE REQUIREMENTS
+
+The application must be Kannada-first.
+
+Default language: Kannada.
+
+Second language: English.
+
+The Kannada must be natural, conversational and appropriate for devotees in North Karnataka, particularly the Vijayapura and Indi region.
+
+Do not use unnecessarily formal, textbook-style Kannada.
+
+Do not automatically translate every English technical term literally.
+
+The Kannada interface should sound as though it was written by a knowledgeable local Kannada speaker for local devotees.
+
+All user-facing text must be available in both languages.
+
+This includes:
+
+- Navigation
+- Home screen
+- Donation screens
+- Payment instructions
+- Payment status
+- Notifications
+- Hostel information
+- Material donation options
+- Guruji's messages
+- Events
+- Admin-generated content where translations are available
+- Error messages
+- Confirmation messages
+- Settings
+
+Provide a language selector in settings.
+
+Allow the user to change language at any time.
+
+Persist the selected language locally.
+
+Do not mix Kannada and English unnecessarily within the same sentence.
+
+The following are preliminary interface labels. Treat them as working copy and allow the Matha to approve or modify them.
+
+| English | Kannada |
+|---|---|
+| Home | ಮುಖಪುಟ |
+| Daily Seva | ದಿನದ ಸೇವೆ |
+| Student Seva | ವಿದ್ಯಾರ್ಥಿಗಳ ಸೇವೆ |
+| Guruji's Blessings | ಗುರುಗಳ ಆಶೀರ್ವಚನ |
+| Today's Events | ಇಂದಿನ ಕಾರ್ಯಕ್ರಮಗಳು |
+| Hostel Information | ವಿದ್ಯಾರ್ಥಿ ನಿಲಯದ ಮಾಹಿತಿ |
+| Material Donations | ಸಾಮಗ್ರಿ ಸೇವೆ |
+| Donation History | ಸೇವೆಯ ವಿವರ |
+| About the Matha | ಮಠದ ಪರಿಚಯ |
+| Contact the Matha | ಮಠವನ್ನು ಸಂಪರ್ಕಿಸಿ |
+| Daily Contribution | ದಿನದ ಕೊಡುಗೆ |
+| Contribute ₹1 | ಒಂದು ರೂಪಾಯಿ ಸೇವೆ ಮಾಡಿ |
+
+Have the final Kannada wording reviewed by a native North Karnataka Kannada speaker before production release.
+
+---
+
+# 5. SOURCE MATERIAL AND IMAGE ASSET MANAGEMENT
+
+I will upload all available project images into Google AI Studio.
+
+The supplied images include:
+
+1. English pamphlet containing Guruji's information, project description, hostel details, Matha activities and history.
+2. Kannada project pamphlet showing the building, Guruji and hostel information.
+3. Kannada pamphlet showing Guruji and the building in a different layout.
+4. Separate photograph of Guruji.
+5. Building illustration and architectural images.
+6. Kannada text graphics.
+7. WhatsApp group QR and invitation screenshots.
+8. Other photographs and project-related visual materials.
+
+## Mandatory asset inspection
+
+Before designing the application:
+
+- Inspect every uploaded image.
+- Identify the subject of each image.
+- Determine which images show Guruji.
+- Identify the building illustrations and photographs.
+- Identify the pamphlets containing historical information.
+- Identify any donation QR code.
+- Identify the WhatsApp group QR code.
+- Identify duplicate images.
+- Determine which images are suitable for the home screen, hostel section, Guruji section, history section and other relevant screens.
+
+Create a logical asset catalogue using descriptive filenames or asset identifiers.
+
+Do not treat a WhatsApp group QR as a donation QR.
+
+Do not treat an illustration of the building as proof that construction is complete.
+
+Do not use unrelated or generic religious stock photographs when suitable authentic Matha images are available.
+
+## Image selection rules
+
+Choose the most suitable uploaded image for each application screen.
+
+### Home screen
+
+Use an authentic, clear photograph of Guruji, preferably the best-quality supplied portrait.
+
+Use the supplied building image as a supporting visual for the student hostel project.
+
+Do not place the entire pamphlet as the home screen background.
+
+The home screen should remain readable and functional.
+
+### Guruji section
+
+Use the best-quality supplied photograph of Guruji.
+
+If multiple portraits are available, choose the most suitable one for the relevant screen.
+
+Do not crop away important elements of Guruji's appearance or religious attire.
+
+### Hostel section
+
+Use the supplied building illustration or photograph that most clearly represents the proposed hostel.
+
+If the building is still under construction, do not use a completed architectural illustration in a way that falsely suggests the building has already been completed.
+
+Label illustrative architectural images appropriately.
+
+### Matha history section
+
+Use relevant images from the supplied pamphlets and photographs.
+
+Preserve the historical context of the source material.
+
+### Events section
+
+Use approved event photographs uploaded by the Matha admin.
+
+Do not fabricate photographs of religious ceremonies or events.
+
+### Donation section
+
+Display the official donation QR code uploaded and approved by the Matha admin.
+
+Do not generate a replacement QR.
+
+### WhatsApp community
+
+Use the supplied WhatsApp QR only for the community invitation section, after confirming the invitation is current.
+
+Do not use it for payments.
+
+## Image quality and accessibility
+
+- Preserve image aspect ratios.
+- Avoid distortion.
+- Use appropriate image compression.
+- Generate thumbnails where useful.
+- Use high-resolution originals for detailed viewing.
+- Provide meaningful accessibility descriptions.
+- Avoid text embedded in images where the same information can be displayed as selectable text.
+- Preserve original uploaded files.
+- Do not modify source images without approval.
+
+If the uploaded assets cannot be accessed or an image is unclear, report the problem rather than inventing a replacement.
+
+---
+
+# 6. APPLICATION STRUCTURE
+
+Create a clean, intuitive application with five primary navigation sections:
+
+1. Home
+2. Seva
+3. Student Hostel
+4. Guruji
+5. More
+
+The design must be suitable for elderly devotees and people who are not technically experienced.
+
+Use a simple bottom navigation bar.
+
+Avoid unnecessary menus, complex navigation and excessive animations.
+
+---
+
+# 7. HOME SCREEN
+
+The home screen is the most important screen.
+
+It should immediately communicate:
+
+- The Matha's identity.
+- Guruji's identity.
+- The student hostel's purpose.
+- The daily ₹1 seva.
+- Access to blessings and events.
+
+## Suggested layout
+
+1. Matha identity and corrected Guruji name.
+2. Authentic Guruji photograph.
+3. Main daily seva card.
+4. Hostel project card.
+5. Guruji's latest blessing.
+6. Today's events.
+7. Recent Matha announcements.
+8. Quick access to donation options.
+
+The daily ₹1 contribution card should be visually prominent.
+
+Do not make the home screen look like a commercial fundraising website.
+
+Use a respectful, devotional visual identity.
+
+The application should feel like a digital extension of the Matha.
+
+---
+
+# 8. DAILY ₹1 SEVA FEATURE
+
+This is the primary feature.
+
+The user must make a separate ₹1 UPI payment every day.
+
+There must be no automatic recurring deduction.
+
+## Daily reminder
+
+Allow the devotee to choose a preferred reminder time.
+
+Provide an evening default.
+
+The reminder should encourage devotees to perform their daily seva before going to sleep.
+
+Suggested Kannada working message:
+
+"ಇವತ್ತು ಒಂದು ಒಳ್ಳೆಯ ಕೆಲಸ ಮಾಡೋಣವಾ?"
+
+Suggested supporting text:
+
+"ವಿದ್ಯಾರ್ಥಿಗಳ ಸೇವೆಗೆ ಇವತ್ತು ಒಂದು ರೂಪಾಯಿ ಕೊಡುಗೆ ನೀಡೋಣ."
+
+English:
+
+"Shall we do one good deed today? Contribute ₹1 towards the students' seva."
+
+The final Kannada wording must be reviewed and approved.
+
+## Reminder controls
+
+The devotee must be able to:
+
+- Enable reminders.
+- Disable reminders.
+- Change the reminder time.
+- Snooze a reminder.
+- Skip the day's reminder.
+- Pause reminders temporarily.
+
+Do not send repeated or aggressive reminders.
+
+Do not imply that missing a contribution is a religious failure.
+
+## Daily contribution screen
+
+Display:
+
+- Daily seva explanation.
+- Contribution amount: ₹1.
+- Official charitable beneficiary information, after verification.
+- Official donation QR.
+- Payment instructions in Kannada.
+- Payment instructions in English.
+- Available UPI applications, where supported.
+- A return-to-app option after payment.
+- A payment status screen.
+
+## Payment flow
+
+1. Devotee opens daily seva.
+2. Devotee selects ₹1.
+3. App displays the official donation QR or supported payment options.
+4. Devotee opens a compatible UPI application or scans the QR.
+5. Devotee completes the payment.
+6. Devotee returns to the app.
+7. App shows the payment status.
+8. If verified, app records the contribution and displays the thank-you screen.
+
+Do not claim payment success merely because the QR screen was opened.
+
+Do not claim payment success merely because the user tapped "I have paid."
+
+If automatic payment verification is unavailable, display an appropriate pending or unverified status.
+
+Do not fabricate transaction IDs, receipts or payment confirmations.
+
+## Payment architecture
+
+Initially, use the official donation QR supplied by the Matha.
+
+Implement the payment integration in a way that allows a verified payment provider to be added later.
+
+Do not invent a payment provider account or API credentials.
+
+Do not store banking passwords, UPI PINs or sensitive payment credentials.
+
+If the existing QR cannot support a specific amount, explain this limitation and implement the correct approved alternative.
+
+---
+
+# 9. POST-CONTRIBUTION EXPERIENCE
+
+After a verified contribution, display a respectful thank-you screen.
+
+Suggested Kannada working copy:
+
+"ಇವತ್ತಿನ ಸೇವೆ ಸಲ್ಲಿಸಿದ್ದೀರಿ."
+
+"ವಿದ್ಯಾರ್ಥಿಗಳ ಒಳ್ಳೆಯ ಭವಿಷ್ಯಕ್ಕಾಗಿ ನಿಮ್ಮ ಒಂದು ರೂಪಾಯಿ ಸೇವೆಗೆ ಧನ್ಯವಾದಗಳು."
+
+English:
+
+"You have completed today's seva. Thank you for your contribution towards the students' future."
+
+Provide access to Guruji's blessing audio.
+
+The blessing must not be presented as something purchased or earned through payment.
+
+The user must be able to listen to blessings without donating.
+
+Do not claim that Guruji personally blessed a particular contributor unless the Matha has approved that representation.
+
+---
+
+# 10. DONATION OPTIONS
+
+Create a separate donation section for contributions beyond the daily ₹1.
+
+Provide predefined categories.
+
+## Financial contributions
+
+- One-day food contribution.
+- Monthly contributor.
+- Annual contributor.
+- One-time donation.
+- Other amount.
+
+The following are illustrative amounts:
+
+- ₹1 daily.
+- ₹30 monthly.
+- ₹365 yearly.
+
+Allow the Matha to modify the available amounts.
+
+Do not automatically create a recurring payment when a user selects a monthly or annual contribution.
+
+The user must explicitly complete each payment unless a separately approved recurring-payment facility is implemented.
+
+## Material contributions
+
+Create an admin-managed list of material donation categories.
+
+Initial suggested categories:
+
+- Food supplies.
+- Books.
+- Beds and bedding.
+- Clothing.
+- Educational materials.
+- Hostel equipment.
+- Other approved requirements.
+
+These are proposed categories, not confirmed current requirements.
+
+For each material category, allow the admin to specify:
+
+- Item name.
+- Description.
+- Quantity required.
+- Quantity received, if tracked.
+- Current requirement status.
+- Delivery instructions.
+- Contact information.
+- Kannada description.
+- English description.
+
+The admin must be able to add, edit, deactivate and delete material requirements.
+
+Do not invent current requirements or quantities.
+
+---
+
+# 11. MONTHLY AND ANNUAL CONTRIBUTORS
+
+Create a contributor section.
+
+Allow devotees to identify themselves as:
+
+- Monthly Seva Contributor.
+- Annual Seva Contributor.
+- Material Seva Contributor.
+
+The app should display contribution history where available.
+
+Provide digital acknowledgements when payment information is verified.
+
+Allow contributors to choose whether their names are publicly displayed.
+
+Default to private recognition.
+
+Do not expose donor names, amounts or personal information without permission.
+
+Do not create leaderboards that pressure devotees to contribute more.
+
+---
+
+# 12. STUDENT HOSTEL SECTION
+
+Create a dedicated hostel information section.
+
+Suggested title:
+
+"ನಮ್ಮ ವಿದ್ಯಾರ್ಥಿ ನಿಲಯ"
+
+Suggested supporting text:
+
+"ವಿದ್ಯಾರ್ಥಿಗಳ ಶಿಕ್ಷಣ, ಊಟ ಮತ್ತು ವಸತಿಗೆ ಸೇವೆ."
+
+English:
+
+"Our student hostel — supporting students through education, food and accommodation."
+
+## Required subsections
+
+### A. Hostel introduction
+
+Explain the hostel's purpose using the approved project information.
+
+### B. Building
+
+Display the appropriate supplied building image.
+
+Show the construction status as:
+
+"Under construction — nearing completion."
+
+Allow the admin to update this status.
+
+### C. Student capacity
+
+Display the planned capacity of approximately 300 students, subject to approval by the Matha.
+
+Do not claim that 300 students are already accommodated.
+
+### D. Hostel facilities
+
+Show approved information about:
+
+- Accommodation.
+- Food.
+- Education.
+- Student motivation.
+- Other confirmed amenities.
+
+### E. Project progress
+
+Allow the admin to publish:
+
+- Building photographs.
+- Progress updates.
+- Approved announcements.
+- Construction milestones.
+
+Do not invent completion percentages.
+
+### F. How devotees can help
+
+Show approved financial and material contribution options.
+
+### G. Current requirements
+
+Display the current approved needs of the hostel.
+
+---
+
+# 13. ABOUT THE MATHA AND HISTORY
+
+Create a dedicated section for the Matha's identity, spiritual background and history.
+
+Use the supplied pamphlets as the primary source.
+
+The English pamphlet describes:
+
+- Samsthana Hiremath, Shri Kshetra Shirshyad.
+- The revered Shri Gangadharaeshwara of Shirshyad Kshetra.
+- Karnataka's spiritual heritage.
+- The Kannada land and its cultural background.
+- The continuity of saints, sages and spiritual teachings.
+- The Matha's spiritual and community activities.
+
+The pamphlet also refers to the following activities:
+
+- Continuous Dasoha and food service.
+- Monthly discourses by saints and sages.
+- Bharatanatyam school for children.
+- Yoga.
+- Meditation.
+- Sanskrit music.
+- Small auspicious ceremonies.
+- Weddings, engagements and Seemantha ceremonies at low cost.
+
+Use the original source wording as the basis for the final historical content.
+
+Do not invent dates, founders, lineage, historical events, achievements or biographies.
+
+Do not invent claims about the Matha's history.
+
+If a Kannada paragraph is unclear or cannot be accurately extracted, preserve the original image and flag the text for review.
+
+The Matha admin must be able to edit the About section in Kannada and English.
+
+---
+
+# 14. GURUJI SECTION
+
+Create a dedicated section for:
+
+**ABHINAVA MURUGHENDRA SHIVACHARYA**
+
+Use the supplied photograph selected during asset inspection.
+
+The section should include:
+
+- Approved Guruji introduction.
+- Blessing audio library.
+- Spiritual messages.
+- Discourses, if available.
+- Daily announcements.
+- Upcoming programmes.
+- Approved photographs and videos.
+
+Do not invent a biography or spiritual teachings.
+
+The admin must be able to upload content later.
+
+---
+
+# 15. GURUJI'S BLESSING AUDIO LIBRARY
+
+The Matha has or will have blessing audio recordings that can be uploaded later.
+
+Build the functionality now.
+
+The admin must be able to:
+
+- Upload audio recordings.
+- Add a title.
+- Add a description.
+- Select a date.
+- Select a category.
+- Enter Kannada content.
+- Enter English content.
+- Preview the recording.
+- Publish the recording.
+- Replace the recording.
+- Delete the recording.
+
+The devotee must be able to:
+
+- Play audio.
+- Pause audio.
+- Resume audio.
+- Seek through the recording.
+- Download approved audio.
+- Listen offline.
+- See the recording title and date.
+- Delete downloaded audio from their own device.
+
+Use a clear audio player.
+
+Do not automatically play audio unexpectedly.
+
+Do not generate artificial recordings claiming to be Guruji.
+
+Do not invent blessing content.
+
+---
+
+# 16. DAILY EVENTS AND ANNOUNCEMENTS
+
+Create a dedicated events and announcements section.
+
+The Matha admin must be able to publish:
+
+- Today's events.
+- Upcoming programmes.
+- Religious events.
+- Community activities.
+- Guruji's approved programmes.
+- Important announcements.
+- Photographs.
+- Videos.
+- Messages.
+
+Each event should support:
+
+- Title.
+- Description.
+- Date.
+- Time, if applicable.
+- Location, if approved.
+- Kannada content.
+- English content.
+- Cover image.
+- Optional video.
+- Publication status.
+
+The app should distinguish upcoming events from completed events.
+
+Do not invent dates or event details.
+
+Do not expose private Guruji travel information or sensitive location information.
+
+---
+
+# 17. WHATSAPP COMMUNITY
+
+The supplied assets include a WhatsApp group invitation named Moksha Vriksha.
+
+Create an optional community section.
+
+The admin must be able to:
+
+- Upload a community QR code.
+- Update the invitation link.
+- Add Kannada and English descriptions.
+- Activate or deactivate the invitation.
+
+The app should allow the user to open the invitation in WhatsApp when available.
+
+If WhatsApp is not installed, offer a suitable browser fallback.
+
+Do not use the WhatsApp QR for donations.
+
+Do not assume the supplied invitation is current. Require admin confirmation before publication.
+
+---
+
+# 18. LOCAL STORAGE AND OFFLINE EXPERIENCE
+
+The application must support offline access to selected content.
+
+Use local storage for:
+
+- Language preference.
+- Reminder settings.
+- Cached announcements.
+- Cached event details.
+- Downloaded blessing audio.
+- Downloaded photographs.
+- Selected videos, subject to storage availability.
+- Locally available donation history.
+
+Use a local database such as Room if building a native Android application.
+
+Provide a downloads section.
+
+Allow the user to:
+
+- View downloaded content.
+- Play downloaded audio offline.
+- View downloaded images offline.
+- Delete downloaded files.
+- See storage usage.
+
+Do not assume every video should be downloaded automatically.
+
+Allow the user to choose what to download.
+
+## Important architecture requirement
+
+Local storage is for the user's device.
+
+The Matha needs a central content system so that new messages, events, audio and photos can be published to all devotees.
+
+Use a suitable online backend for shared content and administrative data.
+
+Do not claim that a local-only application can automatically distribute new content to every other user's phone.
+
+If the application must initially run without a backend, clearly identify the limitations and prepare the architecture for later synchronization.
+
+---
+
+# 19. ADMIN PANEL
+
+Create a secure administration system.
+
+The admin interface should be simple enough for authorised Matha staff to use.
+
+## Admin capabilities
+
+### Donation QR management
+
+- Upload official donation QR.
+- Preview QR.
+- Verify displayed beneficiary details.
+- Activate QR.
+- Replace QR.
+- Delete QR.
+- Keep a record of changes.
+
+### Content management
+
+- Upload photographs.
+- Upload videos.
+- Upload audio.
+- Edit captions.
+- Publish content.
+- Unpublish content.
+- Delete content.
+
+### Hostel management
+
+- Update construction status.
+- Update approved hostel information.
+- Update facilities.
+- Update approved capacity information.
+- Add building progress photographs.
+- Update material requirements.
+
+### Events
+
+- Create events.
+- Edit events.
+- Cancel events.
+- Publish announcements.
+- Upload event media.
+
+### Donations
+
+- View verified donation records, where available.
+- Maintain records of material contributions.
+- Export reports where appropriate.
+- Correct records through authorised procedures.
+
+Do not allow the admin panel to mark a payment as verified without a valid verification source.
+
+### Language management
+
+Allow separate Kannada and English content.
+
+Do not automatically publish machine-translated Kannada without review.
+
+## Admin security
+
+- Require authenticated admin access.
+- Restrict admin actions to authorised users.
+- Protect donation records.
+- Avoid storing unnecessary personal information.
+- Provide a clear logout function.
+- Protect administrative operations against unauthorised access.
+- Use secure file upload validation.
+- Record important administrative changes.
+
+Do not hardcode admin passwords in the application.
+
+---
+
+# 20. DONATION HISTORY
+
+Create a donation history section.
+
+Display:
+
+- Date.
+- Amount.
+- Contribution category.
+- Payment status.
+- Verified transaction reference, if available.
+
+Distinguish between:
+
+- Verified contribution.
+- Pending verification.
+- Unverified user-reported contribution.
+- Failed payment.
+
+Do not count unverified payments as confirmed donations.
+
+Do not create fake donation histories for demonstration.
+
+If sample data is needed during development, label it clearly as test data and ensure it is excluded from production.
+
+---
+
+# 21. DESIGN AND USER EXPERIENCE
+
+Create a premium, respectful, devotional design.
+
+The app should not resemble a generic e-commerce application.
+
+The visual identity should draw from the supplied Matha photographs, building imagery and pamphlet design.
+
+Use:
+
+- Warm cream or light backgrounds.
+- Respectful saffron and gold accents.
+- Deep, readable text.
+- Carefully selected traditional visual details.
+- Clear modern typography.
+- Large buttons.
+- Generous spacing.
+- Accessible contrast.
+
+Avoid:
+
+- Excessive gold gradients.
+- Excessive decorative borders.
+- Cluttered layouts.
+- Overly complex animations.
+- Too many colours.
+- Tiny text.
+- Unnecessary pop-ups.
+- Aggressive donation banners.
+
+The app should feel authentic, peaceful and trustworthy.
+
+Use the supplied images appropriately without making the interface look like a collection of pasted pamphlets.
+
+---
+
+# 22. TECHNICAL IMPLEMENTATION
+
+The preferred target is a native Android application.
+
+Recommended stack:
+
+- Kotlin.
+- Jetpack Compose.
+- Room for local database.
+- Android notification APIs.
+- Appropriate Android media storage.
+- Secure backend for shared content.
+- Secure admin authentication.
+- Suitable UPI payment integration.
+
+However, before implementation, inspect the actual development environment and determine what Google AI Studio can produce.
+
+If it cannot create a fully native Android project:
+
+1. Clearly explain the limitation.
+2. Do not falsely label a web application as a native Android application.
+3. Create the most suitable functional application supported by the environment.
+4. Keep the architecture modular so that a native Android implementation can be developed.
+5. Clearly distinguish completed features from features requiring additional development.
+
+Do not substitute a static website for the requested mobile application without explaining the difference.
+
+Do not claim that a feature works when it is only a visual mock-up.
+
+---
+
+# 23. DATA MODEL
+
+Design a clear data model covering:
+
+- App users.
+- Language preferences.
+- Reminder settings.
+- Donation categories.
+- Donation records.
+- Payment status.
+- Donation QR information.
+- Material requirements.
+- Hostel information.
+- Building progress.
+- Guruji profile.
+- Blessing audio.
+- Events.
+- Announcements.
+- Media assets.
+- Admin users.
+- Content publication status.
+
+Use appropriate identifiers and timestamps.
+
+Separate user-specific information from public Matha content.
+
+Do not store unnecessary personal data.
+
+Use secure handling for payment-related records.
+
+---
+
+# 24. APP CONTENT ADMINISTRATION
+
+All content that may change should be managed through the admin panel rather than hardcoded into the application.
+
+This includes:
+
+- Guruji's name and approved profile.
+- Matha introduction.
+- Hostel construction status.
+- Hostel facilities.
+- Material requirements.
+- Donation QR.
+- Blessing audio.
+- Daily messages.
+- Events.
+- Announcements.
+- Contact details.
+- WhatsApp community link.
+
+The corrected Guruji name must be used as the default.
+
+Allow authorised administrators to update approved text, but do not allow accidental reintroduction of the incorrect earlier name in the standard Guruji profile.
+
+---
+
+# 25. PRIVACY AND RESPONSIBLE CONTENT
+
+The application must respect devotees and students.
+
+Do not collect unnecessary personal information.
+
+Do not request UPI PINs or banking passwords.
+
+Do not publicly display donor information without permission.
+
+Do not publish student personal details or photographs without appropriate approval.
+
+Do not claim that the app is certified, compliant or secured to a particular standard unless verified.
+
+Do not fabricate:
+
+- Donation totals.
+- Student numbers.
+- Hostel completion percentages.
+- Payment confirmations.
+- Receipts.
+- Testimonials.
+- Student stories.
+- Historical facts.
+- Guruji's statements.
+- Event details.
+
+Use only approved content.
+
+---
+
+# 26. TESTING REQUIREMENTS
+
+Before declaring the app complete, test:
+
+1. Kannada default language.
+2. English language switching.
+3. Correct Guruji name throughout the application.
+4. Home screen navigation.
+5. Daily reminder settings.
+6. Daily ₹1 contribution flow.
+7. Official donation QR display.
+8. QR upload, replacement and deletion.
+9. Payment status handling.
+10. Post-contribution blessing audio.
+11. Hostel information.
+12. Material donation categories.
+13. Audio upload and playback.
+14. Offline audio.
+15. Event creation and publication.
+16. Image upload and display.
+17. Admin authentication.
+18. Donation history.
+19. Offline content access.
+20. App restart and persistence.
+
+Test on a range of Android screen sizes.
+
+Test the application with users who are not familiar with mobile applications.
+
+Ensure that the daily contribution flow is understandable without assistance.
+
+---
+
+# 27. DEVELOPMENT PHASES
+
+Build the project in the following sequence.
+
+## Phase 1 — Source inspection and project architecture
+
+Inspect the supplied images and extract approved content.
+
+Create an asset catalogue.
+
+Confirm the application architecture.
+
+Identify missing information.
+
+Do not invent missing information.
+
+## Phase 2 — Core application
+
+Build:
+
+- Home screen.
+- Main navigation.
+- Kannada and English language support.
+- Daily seva section.
+- Donation QR flow.
+- Hostel section.
+- Guruji section.
+- Events section.
+- Offline content support.
+
+## Phase 3 — Admin panel
+
+Build:
+
+- Admin authentication.
+- Donation QR management.
+- Media uploads.
+- Blessing audio management.
+- Events and announcements.
+- Hostel content management.
+- Material requirements.
+- Donation record management.
+
+## Phase 4 — Integration and testing
+
+Integrate the payment flow.
+
+Test local storage.
+
+Test offline media.
+
+Test the admin panel.
+
+Correct all errors.
+
+## Phase 5 — Production readiness
+
+Prepare:
+
+- Application build.
+- Installation instructions.
+- Configuration instructions.
+- Admin instructions.
+- Backend deployment instructions, if required.
+- Testing report.
+- Known limitations.
+- Required approvals before public release.
+
+---
+
+# 28. REQUIRED OUTPUT FROM GOOGLE AI STUDIO
+
+At the beginning of the work, provide:
+
+1. Your understanding of the project.
+2. A list of supplied images and their intended application uses.
+3. Any content that requires confirmation.
+4. The proposed technical architecture.
+5. A screen-by-screen application plan.
+
+Then proceed with implementation.
+
+Do not stop after providing the plan.
+
+Build the application using the supplied project assets.
+
+Do not create a new fictional Matha identity.
+
+Do not replace the supplied images with generic stock images.
+
+Do not invent historical content.
+
+Do not use the incorrect Guruji name.
+
+Do not fabricate payment integrations or claim that payments are verified when they are not.
+
+Do not create a superficial demo that only looks functional.
+
+The final objective is a trustworthy, easy-to-use, Kannada-first devotional mobile application that helps devotees contribute ₹1 daily, supports the operation of the student hostel, and keeps the community connected with Guruji and the Matha.
+
+**Begin by inspecting the uploaded assets and preparing the application architecture. Then implement the application according to this specification.**

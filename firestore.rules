@@ -1,0 +1,503 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email_verified == true && request.auth.token.email == 'mokshavriksha@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+    function isOptionalBool(data, key) {
+      return !(key in data) || (data[key] is bool);
+    }
+    function hasNoExcludedPamphletMarkers(text) {
+      return !text.matches('(?i).*(gangadharaeshwara|gangadhareshwara|shivanubhava|history behind shri|gurubasava).*');
+    }
+
+    // --- ENTITY VALIDATORS ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             data.language in ['kn', 'en'] &&
+             data.contributorType in ['none', 'daily', 'monthly', 'annual', 'material'] &&
+             data.publicRecognition is bool &&
+             data.reminderEnabled is bool &&
+             data.reminderHour is int && data.reminderHour >= 0 && data.reminderHour <= 23 &&
+             data.reminderMinute is int && data.reminderMinute >= 0 && data.reminderMinute <= 59 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDonationRecord(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             isOptionalString(data, 'donorDisplayName', 100) &&
+             data.amountInr is int && data.amountInr >= 1 && data.amountInr <= 10000000 &&
+             data.category in ['daily_seva', 'one_day_food', 'monthly', 'annual', 'one_time', 'other', 'material'] &&
+             data.paymentMethod in ['upi_qr', 'upi_intent', 'material_pledge'] &&
+             data.paymentStatus in ['initiated', 'pending_verification', 'unverified_user_reported', 'verified', 'failed', 'cancelled'] &&
+             isOptionalString(data, 'contributionDateKey', 20) &&
+             isOptionalString(data, 'transactionRef', 120) &&
+             isOptionalString(data, 'upiTxnRef', 120) &&
+             isOptionalString(data, 'referenceNote', 200) &&
+             isOptionalString(data, 'qrConfigId', 128) &&
+             isOptionalString(data, 'verificationSource', 200) &&
+             isOptionalString(data, 'verifiedByAdminUid', 128) &&
+             isOptionalString(data, 'receiptNumber', 80) &&
+             isOptionalBool(data, 'wantsReceipt') &&
+             isOptionalBool(data, 'hideDonorDetailsOnReceipt') &&
+             isOptionalString(data, 'receiptDonorName', 100) &&
+             isOptionalBool(data, 'isTestTransaction') &&
+             data.publicAcknowledgement is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPublicContributor(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             data.contributorType in ['daily', 'monthly', 'annual', 'material'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMathaMainConfig(data) {
+      return data.keys().hasOnly([
+               'gurujiName', 'gurujiTitleKn', 'gurujiTitleEn', 'gurujiIntroKn', 'gurujiIntroEn',
+               'gurujiPhotoBase64', 'gurujiProfilePublished', 'mathaNameKn', 'mathaNameEn',
+               'mathaLocationKn', 'mathaLocationEn', 'aboutHistoryKn', 'aboutHistoryEn', 'aboutPublished',
+               'mathaHistoryKn', 'mathaHistoryEn', 'mathaHistoryPublished', 'contactPhone',
+               'contactDetailsKn', 'contactDetailsEn', 'hostelTitleKn', 'hostelTitleEn',
+               'hostelStatusKn', 'hostelStatusEn', 'hostelCapacityTextKn', 'hostelCapacityTextEn',
+               'hostelFacilitiesKn', 'hostelFacilitiesEn', 'hostelMilestonesKn', 'hostelMilestonesEn',
+               'whatsappInviteUrl', 'whatsappDescKn', 'whatsappDescEn', 'whatsappActive',
+               'dailyAmountInr', 'monthlyAmountInr', 'annualAmountInr',
+               'trustNameKn', 'trustNameEn', 'trustDescriptionKn', 'trustDescriptionEn',
+               'trustAddressKn', 'trustAddressEn', 'trustContactKn', 'trustContactEn',
+               'trustReceiptNotesKn', 'trustReceiptNotesEn', 'trustDetailsPublished',
+               'prevTrustNameKn', 'prevTrustNameEn', 'prevTrustDescriptionKn', 'prevTrustDescriptionEn',
+               'prevTrustAddressKn', 'prevTrustAddressEn', 'prevTrustContactKn', 'prevTrustContactEn',
+               'prevTrustReceiptNotesKn', 'prevTrustReceiptNotesEn', 'trustHasPreviousVersion',
+               'updatedByUid', 'createdAt', 'updatedAt'
+             ]) &&
+             data.gurujiName is string && data.gurujiName.size() >= 3 && data.gurujiName.size() <= 120 &&
+             !data.gurujiName.matches('(?i).*gurubasava.*') &&
+             isOptionalString(data, 'gurujiPhotoBase64', 450000) &&
+             data.mathaNameKn is string && data.mathaNameKn.size() >= 2 && data.mathaNameKn.size() <= 200 &&
+             data.mathaNameEn is string && data.mathaNameEn.size() >= 2 && data.mathaNameEn.size() <= 200 &&
+             data.hostelStatusKn is string && data.hostelStatusKn.size() >= 2 && data.hostelStatusKn.size() <= 300 &&
+             data.hostelStatusEn is string && data.hostelStatusEn.size() >= 2 && data.hostelStatusEn.size() <= 300 &&
+             data.whatsappActive is bool &&
+             data.dailyAmountInr is int && data.dailyAmountInr >= 1 && data.dailyAmountInr <= 10000 &&
+             data.monthlyAmountInr is int && data.monthlyAmountInr >= 1 && data.monthlyAmountInr <= 1000000 &&
+             data.annualAmountInr is int && data.annualAmountInr >= 1 && data.annualAmountInr <= 10000000 &&
+             isOptionalString(data, 'trustNameKn', 200) &&
+             isOptionalString(data, 'trustNameEn', 200) &&
+             isOptionalBool(data, 'trustDetailsPublished') &&
+             isOptionalBool(data, 'trustHasPreviousVersion') &&
+             hasNoExcludedPamphletMarkers(
+               data.get('aboutHistoryEn', '') + ' ' +
+               data.get('mathaHistoryEn', '') + ' ' +
+               data.get('trustDescriptionEn', '') + ' ' +
+               data.get('trustReceiptNotesEn', '')
+             ) &&
+             data.updatedByUid is string && data.updatedByUid.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDonationQrConfig(data) {
+      return data.qrImageBase64 is string && data.qrImageBase64.size() <= 600000 &&
+             data.beneficiaryName is string && data.beneficiaryName.size() <= 200 &&
+             data.upiOrBankSummary is string && data.upiOrBankSummary.size() <= 300 &&
+             isOptionalString(data, 'upiId', 120) &&
+             isOptionalString(data, 'upiPaymentLink', 1000) &&
+             (!('qrClassification' in data) || data.qrClassification in ['static_qr', 'dynamic_qr', 'upi_id', 'payment_link']) &&
+             data.verificationNotes is string && data.verificationNotes.size() <= 500 &&
+             data.accountConfirmed is bool &&
+             data.qrActive is bool &&
+             (!data.qrActive || (data.accountConfirmed == true && data.qrImageBase64.size() > 20 && data.beneficiaryName.size() >= 3)) &&
+             data.updatedByUid is string && data.updatedByUid.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMathaEvent(data) {
+      return data.titleKn is string && data.titleKn.size() >= 1 && data.titleKn.size() <= 200 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 200 &&
+             data.descriptionKn is string && data.descriptionKn.size() <= 4000 &&
+             data.descriptionEn is string && data.descriptionEn.size() <= 4000 &&
+             data.category in ['today', 'upcoming', 'announcement', 'completed'] &&
+             data.eventDateText is string && data.eventDateText.size() >= 1 && data.eventDateText.size() <= 100 &&
+             isOptionalString(data, 'eventTimeText', 100) &&
+             isOptionalString(data, 'locationKn', 200) &&
+             isOptionalString(data, 'locationEn', 200) &&
+             isOptionalString(data, 'imageBase64', 450000) &&
+             isOptionalString(data, 'videoUrl', 1000) &&
+             isOptionalString(data, 'galleryMediaId', 128) &&
+             isOptionalString(data, 'mediaLabel', 200) &&
+             isOptionalBool(data, 'cancelled') &&
+             data.published is bool &&
+             data.createdByUid is string && data.createdByUid.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBlessingAudio(data) {
+      return data.titleKn is string && data.titleKn.size() >= 1 && data.titleKn.size() <= 200 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 200 &&
+             data.descriptionKn is string && data.descriptionKn.size() <= 4000 &&
+             data.descriptionEn is string && data.descriptionEn.size() <= 4000 &&
+             data.category in ['blessing', 'discourse', 'message'] &&
+             data.dateText is string && data.dateText.size() >= 1 && data.dateText.size() <= 100 &&
+             isOptionalString(data, 'audioUrl', 1000) &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400 &&
+             data.published is bool &&
+             data.createdByUid is string && data.createdByUid.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidGalleryMedia(data) {
+      return data.titleKn is string && data.titleKn.size() >= 1 && data.titleKn.size() <= 200 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 200 &&
+             isOptionalString(data, 'descriptionKn', 3000) &&
+             isOptionalString(data, 'descriptionEn', 3000) &&
+             isOptionalString(data, 'captionKn', 500) &&
+             isOptionalString(data, 'captionEn', 500) &&
+             data.mediaType in ['photo', 'video', 'audio'] &&
+             data.category in ['guruji', 'matha', 'hostel', 'building_progress', 'religious_programmes', 'community_events', 'other'] &&
+             data.dateText is string && data.dateText.size() >= 1 && data.dateText.size() <= 100 &&
+             isOptionalString(data, 'imageBase64', 450000) &&
+             isOptionalString(data, 'mediaUrl', 1000) &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400 &&
+             isOptionalString(data, 'eventId', 128) &&
+             data.published is bool &&
+             data.createdByUid is string && data.createdByUid.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMaterialRequirement(data) {
+      return data.nameKn is string && data.nameKn.size() >= 1 && data.nameKn.size() <= 200 &&
+             data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 200 &&
+             data.descriptionKn is string && data.descriptionKn.size() <= 2000 &&
+             data.descriptionEn is string && data.descriptionEn.size() <= 2000 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 100 &&
+             isOptionalString(data, 'quantityRequired', 150) &&
+             isOptionalString(data, 'quantityReceived', 150) &&
+             data.requirementStatus in ['needed', 'partially_fulfilled', 'fulfilled', 'inactive'] &&
+             isOptionalString(data, 'deliveryInstructionsKn', 500) &&
+             isOptionalString(data, 'deliveryInstructionsEn', 500) &&
+             isOptionalString(data, 'contactInfo', 200) &&
+             data.active is bool &&
+             data.updatedByUid is string && data.updatedByUid.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMaterialEnquiry(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.donorDisplayName is string && data.donorDisplayName.size() >= 1 && data.donorDisplayName.size() <= 100 &&
+             data.requirementId is string && data.requirementId.size() >= 1 && data.requirementId.size() <= 128 &&
+             data.requirementNameKn is string && data.requirementNameKn.size() <= 200 &&
+             data.requirementNameEn is string && data.requirementNameEn.size() <= 200 &&
+             data.category is string && data.category.size() <= 100 &&
+             data.quantityOffered is string && data.quantityOffered.size() >= 1 && data.quantityOffered.size() <= 150 &&
+             data.deliveryNotes is string && data.deliveryNotes.size() <= 500 &&
+             data.enquiryStatus in ['submitted', 'confirmed_received', 'cancelled'] &&
+             isOptionalString(data, 'verificationSource', 200) &&
+             isOptionalString(data, 'verifiedByAdminUid', 128) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHostelUpdate(data) {
+      return data.titleKn is string && data.titleKn.size() >= 1 && data.titleKn.size() <= 200 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 200 &&
+             data.descriptionKn is string && data.descriptionKn.size() <= 3000 &&
+             data.descriptionEn is string && data.descriptionEn.size() <= 3000 &&
+             data.dateText is string && data.dateText.size() >= 1 && data.dateText.size() <= 100 &&
+             isOptionalString(data, 'imageBase64', 450000) &&
+             data.published is bool &&
+             data.createdByUid is string && data.createdByUid.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAuditLog(data) {
+      return data.actorUid is string && data.actorUid == request.auth.uid &&
+             data.actorEmail is string && data.actorEmail.size() <= 200 &&
+             data.action is string && data.action.size() >= 2 && data.action.size() <= 100 &&
+             data.targetPath is string && data.targetPath.size() >= 1 && data.targetPath.size() <= 200 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAdminUser(data) {
+      return data.uid is string && data.uid.size() >= 3 && data.uid.size() <= 128 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 100 &&
+             data.addedByUid is string && data.addedByUid == request.auth.uid &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // --- 1. USERS (PII ISOLATED) & DONATIONS SUBCOLLECTION ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'language', 'contributorType', 'publicRecognition', 'reminderEnabled', 'reminderHour', 'reminderMinute', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'language', 'contributorType', 'publicRecognition', 'reminderEnabled', 'reminderHour', 'reminderMinute', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+      allow update: if isValidId(userId) && isOwner(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'language', 'contributorType', 'publicRecognition', 'reminderEnabled', 'reminderHour', 'reminderMinute', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /donations/{donationId} {
+        allow get: if isValidId(userId) && isValidId(donationId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin());
+        allow create: if isValidId(userId) && isValidId(donationId) && isOwner(userId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().paymentStatus in ['initiated', 'pending_verification', 'unverified_user_reported', 'failed', 'cancelled'] &&
+                         !('verifiedByAdminUid' in incoming()) &&
+                         !('verificationSource' in incoming()) &&
+                         !('receiptNumber' in incoming()) &&
+                         incoming().keys().hasAll(['userId', 'amountInr', 'category', 'paymentMethod', 'paymentStatus', 'publicAcknowledgement', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'donorDisplayName', 'amountInr', 'category', 'paymentMethod', 'paymentStatus', 'contributionDateKey', 'transactionRef', 'upiTxnRef', 'referenceNote', 'qrConfigId', 'publicAcknowledgement', 'wantsReceipt', 'hideDonorDetailsOnReceipt', 'receiptDonorName', 'isTestTransaction', 'createdAt', 'updatedAt']) &&
+                         isValidDonationRecord(incoming());
+        allow update: if isValidId(userId) && isValidId(donationId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidDonationRecord(incoming()) && (
+                           (
+                             isAdmin() &&
+                             (incoming().paymentStatus != 'verified' || (
+                               'verificationSource' in incoming() &&
+                               incoming().verificationSource is string &&
+                               incoming().verificationSource.size() >= 3 &&
+                               incoming().verifiedByAdminUid == request.auth.uid
+                             )) &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'verificationSource', 'verifiedByAdminUid', 'receiptNumber', 'upiTxnRef', 'referenceNote', 'updatedAt'])
+                           ) || (
+                             isOwner(userId) &&
+                             existing().paymentStatus != 'verified' &&
+                             incoming().paymentStatus in ['initiated', 'pending_verification', 'unverified_user_reported', 'failed', 'cancelled'] &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'paymentMethod', 'upiTxnRef', 'referenceNote', 'publicAcknowledgement', 'wantsReceipt', 'hideDonorDetailsOnReceipt', 'receiptDonorName', 'updatedAt'])
+                           )
+                         );
+        allow delete: if isValidId(userId) && isValidId(donationId) && isAdmin();
+      }
+    }
+
+    // Collection-group read access for admins to review donations across devotees
+    match /{path=**}/donations/{donationId} {
+      allow get, list: if isAdmin();
+    }
+
+    // --- 2. OPT-IN PUBLIC CONTRIBUTORS ---
+    match /public_contributors/{userId} {
+      allow get, list: if isSignedIn();
+      allow create: if isValidId(userId) && isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'contributorType', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'contributorType', 'createdAt', 'updatedAt']) &&
+                       isValidPublicContributor(incoming());
+      allow update: if isValidId(userId) && isOwner(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidPublicContributor(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'contributorType', 'updatedAt']);
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // --- 3. MATHA CONFIG & OFFICIAL DONATION QR ---
+    match /matha_config/{configId} {
+      allow get: if isValidId(configId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(configId) &&
+                       incoming().updatedByUid == request.auth.uid && (
+                         (configId == 'main' && isValidMathaMainConfig(incoming())) ||
+                         (configId == 'donation_qr' && isValidDonationQrConfig(incoming()))
+                       );
+      allow update: if isAdmin() && isValidId(configId) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedByUid == request.auth.uid && (
+                         (configId == 'main' && isValidMathaMainConfig(incoming())) ||
+                         (configId == 'donation_qr' && isValidDonationQrConfig(incoming()))
+                       );
+      allow delete: if isAdmin() && configId == 'donation_qr';
+    }
+
+    // --- 4. EVENTS & ANNOUNCEMENTS ---
+    match /events/{eventId} {
+      allow get: if isValidId(eventId) && isSignedIn() && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isAdmin());
+      allow create: if isAdmin() && isValidId(eventId) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       incoming().keys().hasAll(['titleKn', 'titleEn', 'descriptionKn', 'descriptionEn', 'category', 'eventDateText', 'published', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['titleKn', 'titleEn', 'descriptionKn', 'descriptionEn', 'category', 'eventDateText', 'eventTimeText', 'locationKn', 'locationEn', 'imageBase64', 'videoUrl', 'galleryMediaId', 'mediaLabel', 'cancelled', 'published', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       isValidMathaEvent(incoming());
+      allow update: if isAdmin() && isValidId(eventId) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       isValidMathaEvent(incoming());
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    // --- 5. GURUJI BLESSING AUDIO LIBRARY ---
+    match /blessings/{blessingId} {
+      allow get: if isValidId(blessingId) && isSignedIn() && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isAdmin());
+      allow create: if isAdmin() && isValidId(blessingId) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       incoming().keys().hasAll(['titleKn', 'titleEn', 'descriptionKn', 'descriptionEn', 'category', 'dateText', 'durationSeconds', 'published', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['titleKn', 'titleEn', 'descriptionKn', 'descriptionEn', 'category', 'dateText', 'audioUrl', 'durationSeconds', 'published', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       isValidBlessingAudio(incoming());
+      allow update: if isAdmin() && isValidId(blessingId) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       isValidBlessingAudio(incoming());
+      allow delete: if isAdmin() && isValidId(blessingId);
+    }
+
+    // --- 5B. GALLERY MEDIA LIBRARY ---
+    match /gallery_media/{mediaId} {
+      allow get: if isValidId(mediaId) && isSignedIn() && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isAdmin());
+      allow create: if isAdmin() && isValidId(mediaId) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       incoming().keys().hasAll(['titleKn', 'titleEn', 'mediaType', 'category', 'dateText', 'durationSeconds', 'published', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['titleKn', 'titleEn', 'descriptionKn', 'descriptionEn', 'captionKn', 'captionEn', 'mediaType', 'category', 'dateText', 'imageBase64', 'mediaUrl', 'durationSeconds', 'eventId', 'published', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       isValidGalleryMedia(incoming());
+      allow update: if isAdmin() && isValidId(mediaId) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       isValidGalleryMedia(incoming());
+      allow delete: if isAdmin() && isValidId(mediaId);
+    }
+
+    // --- 6. MATERIAL DONATION REQUIREMENTS ---
+    match /material_requirements/{itemId} {
+      allow get: if isValidId(itemId) && isSignedIn() && (existing().active == true || isAdmin());
+      allow list: if isSignedIn() && (existing().active == true || isAdmin());
+      allow create: if isAdmin() && isValidId(itemId) &&
+                       incoming().updatedByUid == request.auth.uid &&
+                       incoming().keys().hasAll(['nameKn', 'nameEn', 'descriptionKn', 'descriptionEn', 'category', 'requirementStatus', 'active', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['nameKn', 'nameEn', 'descriptionKn', 'descriptionEn', 'category', 'quantityRequired', 'quantityReceived', 'requirementStatus', 'deliveryInstructionsKn', 'deliveryInstructionsEn', 'contactInfo', 'active', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+                       isValidMaterialRequirement(incoming());
+      allow update: if isAdmin() && isValidId(itemId) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedByUid == request.auth.uid &&
+                       isValidMaterialRequirement(incoming());
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    // --- 6B. MATERIAL DONATION ENQUIRIES / PLEDGES ---
+    match /material_pledges/{pledgeId} {
+      allow get: if isValidId(pledgeId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(pledgeId) && isSignedIn() &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().enquiryStatus == 'submitted' &&
+                       !('verifiedByAdminUid' in incoming()) &&
+                       !('verificationSource' in incoming()) &&
+                       incoming().keys().hasAll(['userId', 'donorDisplayName', 'requirementId', 'requirementNameKn', 'requirementNameEn', 'category', 'quantityOffered', 'deliveryNotes', 'enquiryStatus', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'donorDisplayName', 'requirementId', 'requirementNameKn', 'requirementNameEn', 'category', 'quantityOffered', 'deliveryNotes', 'enquiryStatus', 'createdAt', 'updatedAt']) &&
+                       isValidMaterialEnquiry(incoming());
+      allow update: if isValidId(pledgeId) && isSignedIn() &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidMaterialEnquiry(incoming()) && (
+                         (
+                           isAdmin() &&
+                           (incoming().enquiryStatus != 'confirmed_received' || (
+                             'verificationSource' in incoming() &&
+                             incoming().verificationSource is string &&
+                             incoming().verificationSource.size() >= 3 &&
+                             incoming().verifiedByAdminUid == request.auth.uid
+                           )) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['enquiryStatus', 'verificationSource', 'verifiedByAdminUid', 'updatedAt'])
+                         ) || (
+                           isOwner(existing().userId) &&
+                           existing().enquiryStatus == 'submitted' &&
+                           incoming().enquiryStatus == 'cancelled' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['enquiryStatus', 'updatedAt'])
+                         )
+                       );
+      allow delete: if isValidId(pledgeId) && isAdmin();
+    }
+
+    // --- 7. HOSTEL PROGRESS UPDATES ---
+    match /hostel_updates/{updateId} {
+      allow get: if isValidId(updateId) && isSignedIn() && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isAdmin());
+      allow create: if isAdmin() && isValidId(updateId) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       incoming().keys().hasAll(['titleKn', 'titleEn', 'descriptionKn', 'descriptionEn', 'dateText', 'published', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['titleKn', 'titleEn', 'descriptionKn', 'descriptionEn', 'dateText', 'imageBase64', 'published', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       isValidHostelUpdate(incoming());
+      allow update: if isAdmin() && isValidId(updateId) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       isValidHostelUpdate(incoming());
+      allow delete: if isAdmin() && isValidId(updateId);
+    }
+
+    // --- 8. ADMIN AUDIT LOGS (IMMUTABLE) ---
+    match /admin_audit_logs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) &&
+                       incoming().keys().hasAll(['actorUid', 'actorEmail', 'action', 'targetPath', 'summary', 'createdAt']) &&
+                       incoming().keys().hasOnly(['actorUid', 'actorEmail', 'action', 'targetPath', 'summary', 'createdAt']) &&
+                       isValidAuditLog(incoming());
+      allow update, delete: if false;
+    }
+
+    // --- 9. AUTHORIZED ADMINS ---
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminUid) &&
+                       incoming().uid == adminUid &&
+                       incoming().keys().hasAll(['uid', 'email', 'label', 'addedByUid', 'createdAt']) &&
+                       incoming().keys().hasOnly(['uid', 'email', 'label', 'addedByUid', 'createdAt']) &&
+                       isValidAdminUser(incoming());
+      allow update: if isAdmin() && isValidId(adminUid) &&
+                       incoming().uid == existing().uid &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidAdminUser(incoming());
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+  }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary_orange">#FFE87516</color>
+    <color name="deep_orange">#FFA94B08</color>
+    <color name="soft_orange">#FFFFF4E8</color>
+    <color name="black">#FF231409</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

@@ -1,0 +1,368 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private devotee preferences and contributor profile isolated per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "language": { "type": "string", "enum": ["kn", "en"] },
+        "contributorType": { "type": "string", "enum": ["none", "daily", "monthly", "annual", "material"] },
+        "publicRecognition": { "type": "boolean" },
+        "reminderEnabled": { "type": "boolean" },
+        "reminderHour": { "type": "integer" },
+        "reminderMinute": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "language", "contributorType", "publicRecognition", "reminderEnabled", "reminderHour", "reminderMinute", "createdAt", "updatedAt"]
+    },
+    "DonationRecord": {
+      "title": "DonationRecord",
+      "description": "Individual seva contribution record with honest verification status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "donorDisplayName": { "type": "string" },
+        "amountInr": { "type": "integer" },
+        "category": { "type": "string", "enum": ["daily_seva", "one_day_food", "monthly", "annual", "one_time", "other", "material"] },
+        "paymentMethod": { "type": "string", "enum": ["upi_qr", "upi_intent", "material_pledge"] },
+        "paymentStatus": { "type": "string", "enum": ["initiated", "pending_verification", "unverified_user_reported", "verified", "failed", "cancelled"] },
+        "contributionDateKey": { "type": "string" },
+        "transactionRef": { "type": "string" },
+        "upiTxnRef": { "type": "string" },
+        "referenceNote": { "type": "string" },
+        "qrConfigId": { "type": "string" },
+        "verificationSource": { "type": "string" },
+        "verifiedByAdminUid": { "type": "string" },
+        "receiptNumber": { "type": "string" },
+        "publicAcknowledgement": { "type": "boolean" },
+        "wantsReceipt": { "type": "boolean" },
+        "hideDonorDetailsOnReceipt": { "type": "boolean" },
+        "receiptDonorName": { "type": "string" },
+        "isTestTransaction": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "amountInr", "category", "paymentMethod", "paymentStatus", "publicAcknowledgement", "createdAt", "updatedAt"]
+    },
+    "PublicContributor": {
+      "title": "PublicContributor",
+      "description": "Opt-in public contributor acknowledgement without PII or amounts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "contributorType": { "type": "string", "enum": ["daily", "monthly", "annual", "material"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "contributorType", "createdAt", "updatedAt"]
+    },
+    "MathaMainConfig": {
+      "title": "MathaMainConfig",
+      "description": "Admin-managed Matha, Guruji, Hostel, History, Contact, and WhatsApp configuration.",
+      "type": "object",
+      "properties": {
+        "gurujiName": { "type": "string" },
+        "gurujiTitleKn": { "type": "string" },
+        "gurujiTitleEn": { "type": "string" },
+        "gurujiIntroKn": { "type": "string" },
+        "gurujiIntroEn": { "type": "string" },
+        "gurujiPhotoBase64": { "type": "string" },
+        "gurujiProfilePublished": { "type": "boolean" },
+        "mathaNameKn": { "type": "string" },
+        "mathaNameEn": { "type": "string" },
+        "mathaLocationKn": { "type": "string" },
+        "mathaLocationEn": { "type": "string" },
+        "aboutHistoryKn": { "type": "string" },
+        "aboutHistoryEn": { "type": "string" },
+        "aboutPublished": { "type": "boolean" },
+        "mathaHistoryKn": { "type": "string" },
+        "mathaHistoryEn": { "type": "string" },
+        "mathaHistoryPublished": { "type": "boolean" },
+        "contactPhone": { "type": "string" },
+        "contactDetailsKn": { "type": "string" },
+        "contactDetailsEn": { "type": "string" },
+        "hostelTitleKn": { "type": "string" },
+        "hostelTitleEn": { "type": "string" },
+        "hostelStatusKn": { "type": "string" },
+        "hostelStatusEn": { "type": "string" },
+        "hostelCapacityTextKn": { "type": "string" },
+        "hostelCapacityTextEn": { "type": "string" },
+        "hostelFacilitiesKn": { "type": "string" },
+        "hostelFacilitiesEn": { "type": "string" },
+        "hostelMilestonesKn": { "type": "string" },
+        "hostelMilestonesEn": { "type": "string" },
+        "whatsappInviteUrl": { "type": "string" },
+        "whatsappDescKn": { "type": "string" },
+        "whatsappDescEn": { "type": "string" },
+        "whatsappActive": { "type": "boolean" },
+        "dailyAmountInr": { "type": "integer" },
+        "monthlyAmountInr": { "type": "integer" },
+        "annualAmountInr": { "type": "integer" },
+        "trustNameKn": { "type": "string" },
+        "trustNameEn": { "type": "string" },
+        "trustDescriptionKn": { "type": "string" },
+        "trustDescriptionEn": { "type": "string" },
+        "trustAddressKn": { "type": "string" },
+        "trustAddressEn": { "type": "string" },
+        "trustContactKn": { "type": "string" },
+        "trustContactEn": { "type": "string" },
+        "trustReceiptNotesKn": { "type": "string" },
+        "trustReceiptNotesEn": { "type": "string" },
+        "trustDetailsPublished": { "type": "boolean" },
+        "prevTrustNameKn": { "type": "string" },
+        "prevTrustNameEn": { "type": "string" },
+        "prevTrustDescriptionKn": { "type": "string" },
+        "prevTrustDescriptionEn": { "type": "string" },
+        "prevTrustAddressKn": { "type": "string" },
+        "prevTrustAddressEn": { "type": "string" },
+        "prevTrustContactKn": { "type": "string" },
+        "prevTrustContactEn": { "type": "string" },
+        "prevTrustReceiptNotesKn": { "type": "string" },
+        "prevTrustReceiptNotesEn": { "type": "string" },
+        "trustHasPreviousVersion": { "type": "boolean" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["gurujiName", "mathaNameKn", "mathaNameEn", "hostelStatusKn", "hostelStatusEn", "whatsappActive", "dailyAmountInr", "monthlyAmountInr", "annualAmountInr", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "DonationQrConfig": {
+      "title": "DonationQrConfig",
+      "description": "Official Matha charitable bank/UPI QR image and verified beneficiary metadata.",
+      "type": "object",
+      "properties": {
+        "qrImageBase64": { "type": "string" },
+        "beneficiaryName": { "type": "string" },
+        "upiOrBankSummary": { "type": "string" },
+        "upiId": { "type": "string" },
+        "upiPaymentLink": { "type": "string" },
+        "qrClassification": { "type": "string", "enum": ["static_qr", "dynamic_qr", "upi_id", "payment_link"] },
+        "verificationNotes": { "type": "string" },
+        "accountConfirmed": { "type": "boolean" },
+        "qrActive": { "type": "boolean" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["qrImageBase64", "beneficiaryName", "upiOrBankSummary", "verificationNotes", "accountConfirmed", "qrActive", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "MathaEvent": {
+      "title": "MathaEvent",
+      "description": "Events and announcements published or cancelled by Matha admins.",
+      "type": "object",
+      "properties": {
+        "titleKn": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "descriptionKn": { "type": "string" },
+        "descriptionEn": { "type": "string" },
+        "category": { "type": "string", "enum": ["today", "upcoming", "announcement", "completed"] },
+        "eventDateText": { "type": "string" },
+        "eventTimeText": { "type": "string" },
+        "locationKn": { "type": "string" },
+        "locationEn": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "galleryMediaId": { "type": "string" },
+        "mediaLabel": { "type": "string" },
+        "cancelled": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleKn", "titleEn", "descriptionKn", "descriptionEn", "category", "eventDateText", "published", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "BlessingAudio": {
+      "title": "BlessingAudio",
+      "description": "Guruji's audio blessings, discourses, and spiritual messages.",
+      "type": "object",
+      "properties": {
+        "titleKn": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "descriptionKn": { "type": "string" },
+        "descriptionEn": { "type": "string" },
+        "category": { "type": "string", "enum": ["blessing", "discourse", "message"] },
+        "dateText": { "type": "string" },
+        "audioUrl": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleKn", "titleEn", "descriptionKn", "descriptionEn", "category", "dateText", "durationSeconds", "published", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "GalleryMediaItem": {
+      "title": "GalleryMediaItem",
+      "description": "Central media library for approved photos, videos, and audio with draft/publish workflow.",
+      "type": "object",
+      "properties": {
+        "titleKn": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "descriptionKn": { "type": "string" },
+        "descriptionEn": { "type": "string" },
+        "captionKn": { "type": "string" },
+        "captionEn": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["photo", "video", "audio"] },
+        "category": { "type": "string", "enum": ["guruji", "matha", "hostel", "building_progress", "religious_programmes", "community_events", "other"] },
+        "dateText": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "mediaUrl": { "type": "string" },
+        "durationSeconds": { "type": "integer" },
+        "eventId": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleKn", "titleEn", "mediaType", "category", "dateText", "durationSeconds", "published", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "MaterialRequirement": {
+      "title": "MaterialRequirement",
+      "description": "Admin-managed material donation categories and hostel needs.",
+      "type": "object",
+      "properties": {
+        "nameKn": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "descriptionKn": { "type": "string" },
+        "descriptionEn": { "type": "string" },
+        "category": { "type": "string" },
+        "quantityRequired": { "type": "string" },
+        "quantityReceived": { "type": "string" },
+        "requirementStatus": { "type": "string", "enum": ["needed", "partially_fulfilled", "fulfilled", "inactive"] },
+        "deliveryInstructionsKn": { "type": "string" },
+        "deliveryInstructionsEn": { "type": "string" },
+        "contactInfo": { "type": "string" },
+        "active": { "type": "boolean" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameKn", "nameEn", "descriptionKn", "descriptionEn", "category", "requirementStatus", "active", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "HostelUpdate": {
+      "title": "HostelUpdate",
+      "description": "Admin-published student hostel construction milestones and approved photos.",
+      "type": "object",
+      "properties": {
+        "titleKn": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "descriptionKn": { "type": "string" },
+        "descriptionEn": { "type": "string" },
+        "dateText": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["titleKn", "titleEn", "descriptionKn", "descriptionEn", "dateText", "published", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Immutable log of administrative changes.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetPath": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetPath", "summary", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Matha staff UIDs for admin panel access.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "label": { "type": "string" },
+        "addedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "label", "addedByUid", "createdAt"]
+    },
+    "MaterialDonationEnquiry": {
+      "title": "MaterialDonationEnquiry",
+      "description": "Devotee material donation intention enquiry confirmed upon physical receipt by admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "donorDisplayName": { "type": "string" },
+        "requirementId": { "type": "string" },
+        "requirementNameKn": { "type": "string" },
+        "requirementNameEn": { "type": "string" },
+        "category": { "type": "string" },
+        "quantityOffered": { "type": "string" },
+        "deliveryNotes": { "type": "string" },
+        "enquiryStatus": { "type": "string", "enum": ["submitted", "confirmed_received", "cancelled"] },
+        "verificationSource": { "type": "string" },
+        "verifiedByAdminUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "donorDisplayName", "requirementId", "requirementNameKn", "requirementNameEn", "category", "quantityOffered", "deliveryNotes", "enquiryStatus", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private per-user language, reminder, and recognition settings."
+    },
+    "/users/{userId}/donations/{donationId}": {
+      "schema": { "$ref": "#/entities/DonationRecord" },
+      "description": "Per-user seva donation records."
+    },
+    "/public_contributors/{userId}": {
+      "schema": { "$ref": "#/entities/PublicContributor" },
+      "description": "Opt-in public contributor acknowledgements."
+    },
+    "/matha_config/main": {
+      "schema": { "$ref": "#/entities/MathaMainConfig" },
+      "description": "Shared Matha, Guruji, Hostel, History, Contact, and WhatsApp configuration."
+    },
+    "/matha_config/donation_qr": {
+      "schema": { "$ref": "#/entities/DonationQrConfig" },
+      "description": "Official Matha charitable donation QR configuration."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/MathaEvent" },
+      "description": "Published events and announcements."
+    },
+    "/blessings/{blessingId}": {
+      "schema": { "$ref": "#/entities/BlessingAudio" },
+      "description": "Guruji's audio blessings and spiritual messages."
+    },
+    "/gallery_media/{mediaId}": {
+      "schema": { "$ref": "#/entities/GalleryMediaItem" },
+      "description": "Approved photos, videos, and media items managed by Matha admins."
+    },
+    "/material_requirements/{itemId}": {
+      "schema": { "$ref": "#/entities/MaterialRequirement" },
+      "description": "Admin-managed hostel material needs."
+    },
+    "/material_pledges/{pledgeId}": {
+      "schema": { "$ref": "#/entities/MaterialDonationEnquiry" },
+      "description": "Private devotee material donation enquiries reviewed by authorized Matha admins."
+    },
+    "/hostel_updates/{updateId}": {
+      "schema": { "$ref": "#/entities/HostelUpdate" },
+      "description": "Admin-published hostel construction updates."
+    },
+    "/admin_audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminAuditLog" },
+      "description": "Immutable admin audit log."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized Matha admin accounts."
+    }
+  }
+}
