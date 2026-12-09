@@ -1,4 +1,4 @@
-const CACHE_NAME = "moksha-vriksha-pwa-v6";
+const CACHE_NAME = "moksha-vriksha-pwa-v7";
 const APP_SHELL = ["/", "/index.html", "/styles.css", "/app.js", "/firebase-config.js", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
