@@ -69,6 +69,7 @@ test("every bilingual content node provides both language values", () => {
   const html = read("index.html");
   const bilingualNodes = [...html.matchAll(/<[^>]+data-kn="[^"]*"[^>]*>/g)];
   assert.ok(bilingualNodes.length > 0, "Expected bilingual content nodes");
+  assert.match(html, /<footer[^>]*data-kn="[^"]*"[^>]*data-en="[^"]*"/);
   for (const [node] of bilingualNodes) {
     assert.match(node, /data-en="/, `Missing English translation on: ${node}`);
   }
