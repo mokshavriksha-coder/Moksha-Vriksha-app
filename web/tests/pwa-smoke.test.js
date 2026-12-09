@@ -38,7 +38,7 @@ test("service worker caches app shell and limits fetch handling to same-origin G
   assert.match(worker, /caches\.open\(CACHE_NAME\)/);
   assert.match(worker, /event\.request\.method !== "GET"/);
   assert.match(worker, /requestUrl\.origin !== self\.location\.origin/);
-  assert.match(worker, /caches\.match\("\/index\.html"\)/);
+  assert.match(worker, /networkFirst\(event\.request, "\/index\.html"\)/);
   assert.match(worker, /event\.waitUntil\(caches\.open\(CACHE_NAME\)\.then/);
 });
 
