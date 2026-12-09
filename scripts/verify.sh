@@ -40,7 +40,12 @@ run_android_checks() {
   if [[ -x ./gradlew ]]; then
     ./gradlew --no-daemon testDebugUnitTest assembleDebug
   elif command -v gradle >/dev/null 2>&1; then
-    echo "Gradle wrapper is not present; using the installed Gradle distribution."
+    echo "Gradle wrapper is not present; checking the installed Gradle version."
+    installed_version="$(gradle --version | sed -nE 's/^Gradle ([^ ]+).*$/\\1/p' | head -n 1)"
+    if [[ "$installed_version" != "9.3.1" ]]; then
+      echo "ERROR: Gradle 9.3.1 is required; found ${installed_version:-unknown}. Install the pinned version or restore the wrapper." >&2
+      exit 1
+    fi
     gradle --no-daemon testDebugUnitTest assembleDebug
   else
     echo "ERROR: Neither executable ./gradlew nor an installed gradle command is available." >&2

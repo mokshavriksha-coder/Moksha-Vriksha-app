@@ -84,7 +84,8 @@ object MediaUploadValidator {
     val extOk = lowerName.endsWith(".mp3") || lowerName.endsWith(".m4a") || lowerName.endsWith(".aac") ||
       lowerName.endsWith(".wav") || lowerName.endsWith(".ogg") || lowerName.endsWith(".flac")
     val mimeOk = lowerMime in allowedAudioMimes
-    if (!mimeOk && !extOk) {
+    val genericMime = lowerMime.isBlank() || lowerMime == "application/octet-stream"
+    if (!mimeOk && !(genericMime && extOk)) {
       return ValidationOutcome(false, "Unsupported audio format. Use MP3, M4A, AAC, WAV, or OGG.")
     }
     if (sizeBytes <= 0L && durationMs <= 0L) {
@@ -102,7 +103,8 @@ object MediaUploadValidator {
     val extOk = lowerName.endsWith(".mp4") || lowerName.endsWith(".webm") || lowerName.endsWith(".mov") ||
       lowerName.endsWith(".3gp") || lowerName.endsWith(".mkv")
     val mimeOk = lowerMime in allowedVideoMimes
-    if (!mimeOk && !extOk) {
+    val genericMime = lowerMime.isBlank() || lowerMime == "application/octet-stream"
+    if (!mimeOk && !(genericMime && extOk)) {
       return ValidationOutcome(false, "Unsupported video format. Use MP4 or WebM.")
     }
     if (sizeBytes <= 0L && durationMs <= 0L) {
