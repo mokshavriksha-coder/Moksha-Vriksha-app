@@ -158,3 +158,16 @@ test("admin review displays donor receipt choice without exposing a hidden recei
   assert.match(script, /messages\[language\]\.donorHidden/);
   assert.match(script, /else if \(donation\.wantsReceipt === true && donation\.receiptDonorName\)/);
 });
+
+
+test("PWA release documentation matches implemented features and outstanding blockers", () => {
+  const readme = read("README.md");
+  assert.match(readme, /Google sign-in/);
+  assert.match(readme, /Donor history/);
+  assert.match(readme, /Donor receipt preferences/);
+  assert.match(readme, /Published trust details/);
+  assert.match(readme, /Admin review queue/);
+  assert.match(readme, /Trusted payment verification and official receipt numbering\/issuance\s*\| Not implemented/);
+  assert.match(readme, /Real-browser\/device QA\s*\| Not yet completed/);
+  assert.match(readme, /A passing CI run does not replace these live checks/);
+});
