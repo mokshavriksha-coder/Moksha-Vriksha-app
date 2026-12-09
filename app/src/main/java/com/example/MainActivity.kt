@@ -169,7 +169,7 @@ private fun GurujiWelcomeScreen(onContinue: () -> Unit) {
   DisposableEffect(context) {
     val engine = TextToSpeech(context) { status ->
       ttsReady = status == TextToSpeech.SUCCESS
-      if (ttsReady) engine.language = Locale("en", "IN")
+      if (ttsReady) tts?.language = Locale("en", "IN")
     }
     tts = engine
     onDispose {
@@ -235,7 +235,7 @@ private fun GurujiWelcomeScreen(onContinue: () -> Unit) {
         textAlign = TextAlign.Center,
         modifier = Modifier.clickable {
           if (ttsReady) {
-            tts?.speak("Om Nahmaha Shivaya", TextToSpeech.QUEUE_FLUSH, null, "moksha-mantra")
+            tts?.let { engine ->\n              engine.setSpeechRate(0.72f)\n              engine.speak("Om Nahmaha Shivaya", TextToSpeech.QUEUE_FLUSH, null, "moksha-mantra")\n            }
           }
         },
       )
