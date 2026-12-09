@@ -253,3 +253,15 @@ test("donation history ignores stale snapshots and errors after account changes"
   assert.match(script, /if \(!signedIn\) donationHistoryRequest \+= 1/);
   assert.match(script, /donationHistoryRequest \+= 1;[\s\S]*?adminReviewRequest \+= 1;/);
 });
+
+
+test("service worker refreshes same-origin assets from the network and falls back offline", () => {
+  const worker = read("service-worker.js");
+  assert.match(worker, /moksha-vriksha-pwa-v8/);
+  assert.match(worker, /Prefer current deployed assets/);
+  assert.match(worker, /fetch\(event\.request\)\.then\(\(response\) => \{/);
+  assert.match(worker, /cache\.put\(event\.request, response\.clone\(\)\)/);
+  assert.match(worker, /catch\(\(\) => caches\.match\(event\.request\)\)/);
+  assert.match(worker, /event\.request\.mode === "navigate"/);
+  assert.match(worker, /catch\(\(\) => caches\.match\("\/index\.html"\)\)/);
+});
