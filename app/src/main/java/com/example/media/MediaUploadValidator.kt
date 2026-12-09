@@ -7,6 +7,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Base64
 import java.io.ByteArrayOutputStream
+import java.net.URI
 
 data class ValidationOutcome(
   val valid: Boolean,
@@ -54,17 +55,21 @@ object MediaUploadValidator {
     if (trimmed.isEmpty()) {
       return if (allowEmpty) ValidationOutcome(true) else ValidationOutcome(false, "HTTPS media URL is required.")
     }
-    if (!trimmed.startsWith("https://", ignoreCase = true) || trimmed.length < 12 || trimmed.contains(" ")) {
-      return ValidationOutcome(false, "Please enter a valid https:// media URL without spaces.")
-    }
     if (trimmed.length > 1000) {
       return ValidationOutcome(false, "URL must be under 1000 characters.")
+    }
+    val parsed = runCatching { URI(trimmed) }.getOrNull()
+    if (!trimmed.startsWith("https://", ignoreCase = true) ||
+      parsed?.scheme?.equals("https", ignoreCase = true) != true ||
+      parsed.host.isNullOrBlank()
+    ) {
+      return ValidationOutcome(false, "Please enter a valid https:// media URL with a host and no spaces.")
     }
     return ValidationOutcome(true)
   }
 
   fun validateImageMetadata(mime: String?, sizeBytes: Long): ValidationOutcome {
-    if (!mime.isNullOrBlank() && mime.lowercase() !in allowedImageMimes && !mime.startsWith("image/")) {
+    if (!mime.isNullOrBlank() && mime.lowercase() !in allowedImageMimes) {
       return ValidationOutcome(false, "Unsupported image format ($mime). Use JPG, PNG, or WebP.")
     }
     if (sizeBytes > MAX_IMAGE_RAW_BYTES) {
@@ -78,7 +83,7 @@ object MediaUploadValidator {
     val lowerName = fileName?.lowercase().orEmpty()
     val extOk = lowerName.endsWith(".mp3") || lowerName.endsWith(".m4a") || lowerName.endsWith(".aac") ||
       lowerName.endsWith(".wav") || lowerName.endsWith(".ogg") || lowerName.endsWith(".flac")
-    val mimeOk = lowerMime in allowedAudioMimes || lowerMime.startsWith("audio/")
+    val mimeOk = lowerMime in allowedAudioMimes
     if (!mimeOk && !extOk) {
       return ValidationOutcome(false, "Unsupported audio format. Use MP3, M4A, AAC, WAV, or OGG.")
     }
@@ -96,7 +101,7 @@ object MediaUploadValidator {
     val lowerName = fileName?.lowercase().orEmpty()
     val extOk = lowerName.endsWith(".mp4") || lowerName.endsWith(".webm") || lowerName.endsWith(".mov") ||
       lowerName.endsWith(".3gp") || lowerName.endsWith(".mkv")
-    val mimeOk = lowerMime in allowedVideoMimes || lowerMime.startsWith("video/")
+    val mimeOk = lowerMime in allowedVideoMimes
     if (!mimeOk && !extOk) {
       return ValidationOutcome(false, "Unsupported video format. Use MP4 or WebM.")
     }

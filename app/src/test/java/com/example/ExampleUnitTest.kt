@@ -160,17 +160,25 @@ class ExampleUnitTest {
     assertFalse(MediaUploadValidator.validateHttpsMediaUrl("", allowEmpty = false).valid)
     assertFalse(MediaUploadValidator.validateHttpsMediaUrl("http://insecure.example.com/a.mp3").valid)
     assertFalse(MediaUploadValidator.validateHttpsMediaUrl("https://has spaces.com/a.mp4").valid)
+    assertFalse(MediaUploadValidator.validateHttpsMediaUrl("https:///missing-host/a.mp3").valid)
+    assertFalse(MediaUploadValidator.validateHttpsMediaUrl("https://?missing-host/a.mp3").valid)
     assertTrue(MediaUploadValidator.validateHttpsMediaUrl("https://cdn.example.org/matha/blessing.mp3").valid)
 
     assertTrue(MediaUploadValidator.validateImageMetadata("image/jpeg", 250_000L).valid)
+    assertTrue(MediaUploadValidator.validateImageMetadata("image/webp", 250_000L).valid)
+    assertFalse(MediaUploadValidator.validateImageMetadata("image/svg+xml", 50_000L).valid)
     assertFalse(MediaUploadValidator.validateImageMetadata("application/pdf", 50_000L).valid)
     assertFalse(MediaUploadValidator.validateImageMetadata("image/png", 20L * 1024L * 1024L).valid)
 
     assertTrue(MediaUploadValidator.validateAudioMetadata("audio/mpeg", "blessing.mp3", 1_000_000L, 45_000L).valid)
+    assertFalse(MediaUploadValidator.validateAudioMetadata("audio/x-unknown", "notes.bin", 1_000L, 10_000L).valid)
+    assertTrue(MediaUploadValidator.validateAudioMetadata("application/octet-stream", "fallback.mp3", 1_000L, 10_000L).valid)
     assertFalse(MediaUploadValidator.validateAudioMetadata("text/plain", "notes.txt", 1_000L, 0L).valid)
     assertFalse(MediaUploadValidator.validateAudioMetadata("audio/mpeg", "huge.mp3", 30L * 1024L * 1024L, 120_000L).valid)
 
     assertTrue(MediaUploadValidator.validateVideoMetadata("video/mp4", "hostel.mp4", 5_000_000L, 20_000L).valid)
+    assertFalse(MediaUploadValidator.validateVideoMetadata("video/x-unknown", "clip.bin", 10_000L, 20_000L).valid)
+    assertTrue(MediaUploadValidator.validateVideoMetadata("application/octet-stream", "fallback.mp4", 10_000L, 20_000L).valid)
     assertFalse(MediaUploadValidator.validateVideoMetadata("image/jpeg", "photo.jpg", 10_000L, 0L).valid)
     assertFalse(MediaUploadValidator.validateVideoMetadata("video/mp4", "huge.mp4", 120L * 1024L * 1024L, 60_000L).valid)
 
