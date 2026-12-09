@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
@@ -66,6 +67,14 @@ let communityContentRequest = 0;
 let hostelMaterialsRequest = 0;
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
+
+// Resolve the result of a redirect-based sign-in and surface provider errors.
+getRedirectResult(auth).catch((error) => {
+  console.error("Firebase Google redirect result failed:", error);
+  if (!auth.currentUser && authStatus) {
+    authStatus.textContent = messages[language].signInError;
+  }
+});
 
 const messages = {
   kn: {
