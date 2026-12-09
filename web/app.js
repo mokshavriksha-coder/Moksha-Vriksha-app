@@ -4,6 +4,7 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
@@ -184,6 +185,16 @@ signInButton?.addEventListener("click", async () => {
     await signInWithPopup(auth, googleProvider);
   } catch (error) {
     console.error("Firebase Google sign-in failed:", error);
+    // A browser or installed PWA may block authentication popups.
+    if (error?.code === "auth/popup-blocked" ||
+        error?.code === "auth/operation-not-supported-in-this-environment") {
+      try {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      } catch (redirectError) {
+        console.error("Firebase Google redirect sign-in failed:", redirectError);
+      }
+    }
     authStatus.textContent = messages[language].signInError;
   } finally {
     signInButton.disabled = Boolean(auth.currentUser);
