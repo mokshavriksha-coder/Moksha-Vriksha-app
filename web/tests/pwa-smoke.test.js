@@ -81,3 +81,10 @@ test("starter shell does not present an unverified payment as successful", () =>
   assert.doesNotMatch(combined, /payment\s+(?:verified|successful|successfully\s+completed)/i);
   assert.doesNotMatch(combined, /receipt\s+(?:generated|issued)/i);
 });
+
+test("service worker precaches every required local shell asset", () => {
+  const worker = read("service-worker.js");
+  for (const asset of ["/", "/index.html", "/styles.css", "/app.js", "/manifest.webmanifest", "/icon.svg"]) {
+    assert.match(worker, new RegExp(`["']${asset.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}["']`), `Missing app-shell asset: ${asset}`);
+  }
+});
