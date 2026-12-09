@@ -317,12 +317,19 @@ function loadDonationHistory(user) {
         const save = document.createElement("button"); save.type = "button"; save.textContent = messages[language].savePreferences;
         const feedback = document.createElement("p"); feedback.className = "helper"; feedback.setAttribute("role", "status");
         save.addEventListener("click", async () => {
+          // Ignore controls left behind by a previous signed-in account.
+          if (requestId !== donationHistoryRequest || auth.currentUser?.uid !== user.uid) return;
           save.disabled = true;
           try {
             await updateDoc(doc(db, "users", user.uid, "donations", donationDoc.id), { wantsReceipt: want.checked, hideDonorDetailsOnReceipt: hide.checked, receiptDonorName: name.value.trim(), updatedAt: serverTimestamp() });
+            if (requestId !== donationHistoryRequest || auth.currentUser?.uid !== user.uid) return;
             feedback.textContent = messages[language].preferencesSaved;
-          } catch (error) { console.error("Could not save receipt preferences:", error); feedback.textContent = messages[language].preferencesError; }
-          finally { save.disabled = false; }
+          } catch (error) {
+            console.error("Could not save receipt preferences:", error);
+            if (requestId === donationHistoryRequest && auth.currentUser?.uid === user.uid) {
+              feedback.textContent = messages[language].preferencesError;
+            }
+          } finally { save.disabled = false; }
         });
         box.append(wantLabel, hideLabel, name, save, feedback); item.append(box);
       }
