@@ -2,6 +2,29 @@ package com.example
 
 import android.content.Intent
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.Color
+import java.util.Locale
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -110,10 +133,15 @@ class MainActivity : ComponentActivity() {
     handleIntent(intent)
     setContent {
       MokshaVrikshaTheme {
-        AppRoot(
-          deepLinkTab = pendingDeepLinkTab.value,
-          onConsumedDeepLink = { pendingDeepLinkTab.value = null },
-        )
+        var showWelcome by remember { mutableStateOf(true) }
+        if (showWelcome) {
+          GurujiWelcomeScreen(onContinue = { showWelcome = false })
+        } else {
+          AppRoot(
+            deepLinkTab = pendingDeepLinkTab.value,
+            onConsumedDeepLink = { pendingDeepLinkTab.value = null },
+          )
+        }
       }
     }
   }
@@ -127,6 +155,99 @@ class MainActivity : ComponentActivity() {
   private fun handleIntent(intent: Intent?) {
     if (intent?.getStringExtra("open_tab") == "seva") {
       pendingDeepLinkTab.value = MainTab.SEVA
+    }
+  }
+}
+
+
+@Composable
+private fun GurujiWelcomeScreen(onContinue: () -> Unit) {
+  val context = LocalContext.current
+  var ttsReady by remember { mutableStateOf(false) }
+  var tts by remember { mutableStateOf<TextToSpeech?>(null) }
+
+  DisposableEffect(context) {
+    val engine = TextToSpeech(context) { status ->
+      ttsReady = status == TextToSpeech.SUCCESS
+      if (ttsReady) tts?.language = Locale("en", "IN")
+    }
+    tts = engine
+    onDispose {
+      engine.stop()
+      engine.shutdown()
+      tts = null
+    }
+  }
+
+  LaunchedEffect(Unit) {
+    kotlinx.coroutines.delay(4200)
+    onContinue()
+  }
+
+  val pulse = rememberInfiniteTransition(label = "guruji-pulse")
+  val scale by pulse.animateFloat(
+    initialValue = 0.97f,
+    targetValue = 1.03f,
+    animationSpec = infiniteRepeatable(
+      animation = tween(2200, easing = FastOutSlowInEasing),
+      repeatMode = RepeatMode.Reverse,
+    ),
+    label = "portrait-scale",
+  )
+
+  Box(
+    modifier = Modifier
+      .fillMaxSize()
+      .background(
+        Brush.verticalGradient(
+          listOf(Color(0xFFFFF8F0), Color(0xFFFFE0B8), Color(0xFFFFFDF9)),
+        ),
+      ),
+    contentAlignment = Alignment.Center,
+  ) {
+    Column(
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.Center,
+      modifier = Modifier.padding(28.dp),
+    ) {
+      Image(
+        painter = painterResource(id = R.drawable.guruji_portrait_primary),
+        contentDescription = "Guruji",
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+          .size(250.dp)
+          .scale(scale)
+          .clip(CircleShape),
+      )
+      Spacer(Modifier.size(28.dp))
+      Text(
+        text = "OM NAHMAHA SHIVAYA",
+        color = Color(0xFF9A3D00),
+        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.headlineSmall,
+        textAlign = TextAlign.Center,
+      )
+      Spacer(Modifier.size(14.dp))
+      Text(
+        text = "Tap to hear the mantra",
+        color = Color(0xFF70452B),
+        style = MaterialTheme.typography.bodyMedium,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.clickable {
+          if (ttsReady) {
+            tts?.let { engine ->
+              engine.speak("Om Nahmaha Shivaya", TextToSpeech.QUEUE_FLUSH, null, "moksha-mantra")
+            }
+          }
+        },
+      )
+      Spacer(Modifier.size(12.dp))
+      Text(
+        text = "Tap to continue",
+        color = Color(0xFF70452B),
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier.clickable(onClick = onContinue),
+      )
     }
   }
 }

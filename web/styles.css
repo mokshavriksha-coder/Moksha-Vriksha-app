@@ -1,0 +1,112 @@
+:root {
+  color-scheme: light;
+  --primary: #E87516;
+  --deep: #A94B08;
+  --white: #FFFFFF;
+  --soft: #FFF4E8;
+  --border: #F3C69F;
+  --ink: #231409;
+  --muted: #6A482F;
+  font-family: system-ui, -apple-system, "Noto Sans Kannada", sans-serif;
+}
+* { box-sizing: border-box; }
+.skip-link { position:absolute; top:.5rem; left:.5rem; z-index:10; padding:.75rem 1rem; transform:translateY(-160%); background:var(--white); color:var(--ink); border:2px solid var(--primary); border-radius:.5rem; }
+.skip-link:focus { transform:translateY(0); }
+main:focus { outline:none; }
+body { margin: 0; background: var(--white); color: var(--ink); }
+.site-header { display:flex; align-items:center; gap:.8rem; padding:1rem clamp(1rem,5vw,3rem); border-bottom:1px solid var(--border); }
+.brand-mark { display:grid; place-items:center; flex:0 0 2.8rem; width:2.8rem; height:2.8rem; border-radius:50%; background:var(--primary); color:var(--ink); font-weight:700; }
+.brand-copy { flex:1; }
+.site-header small { display:block; color:var(--muted); margin-top:.15rem; }
+main { width:min(100% - 2rem, 58rem); margin:clamp(2rem,8vw,5rem) auto; }
+.welcome { padding:clamp(1.5rem,5vw,3rem); border:1px solid var(--border); border-radius:1.5rem; background:var(--soft); }
+.eyebrow { color:var(--deep); font-weight:700; }
+h1 { font-size:clamp(2rem,7vw,3.5rem); line-height:1.2; margin:.4rem 0 1rem; }
+.lead { color:var(--muted); font-size:1.1rem; }
+.notice { margin-top:1.5rem; padding:1rem; border-radius:.8rem; background:var(--white); border:1px solid var(--border); }
+ .auth-panel { margin:1.5rem 0; padding:1.5rem; border:1px solid var(--border); border-radius:1rem; }
+.auth-actions { display:flex; flex-wrap:wrap; gap:.75rem; }
+.secondary-button { background:var(--soft); border:1px solid var(--border); }
+button:disabled { cursor:wait; opacity:.7; }
+button[hidden] { display:none; }
+.install-panel { margin:1.5rem 0; padding:1.5rem; }
+button { background:var(--primary); color:var(--ink); border:0; border-radius:.7rem; padding:.8rem 1.1rem; font:inherit; font-weight:650; cursor:pointer; }
+button:hover { background:var(--deep); color:var(--white); }
+button:focus-visible { background:var(--deep); color:var(--white); }
+button:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+.language-toggle { padding:.55rem .8rem; white-space:nowrap; }
+.helper { color:var(--muted); }
+footer { padding:1.5rem; text-align:center; color:var(--muted); border-top:1px solid var(--border); }
+@media (max-width: 420px) { .site-header { gap:.5rem; padding-inline:.75rem; } .brand-mark { flex-basis:2.3rem; width:2.3rem; height:2.3rem; } .language-toggle { padding:.5rem; } }
+
+.donation-panel { margin:1.5rem 0; padding:1.5rem; border:1px solid var(--border); border-radius:1rem; }
+.donation-list { display:grid; gap:.75rem; }
+.donation-record { padding:1rem; border:1px solid var(--border); border-radius:.75rem; background:var(--soft); }
+.donation-record h3 { margin:0 0 .4rem; font-size:1.2rem; }
+.donation-record p { margin:.3rem 0; }
+.donation-record-status { font-weight:700; color:var(--deep); }
+
+#admin-review { border-color: var(--primary); }
+
+.receipt-preferences { display:grid; gap:.65rem; margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border); }
+.receipt-preferences label { display:flex; align-items:center; gap:.55rem; }
+.receipt-preferences input[type="checkbox"] { width:1.1rem; height:1.1rem; accent-color:var(--primary); }
+.receipt-preferences input[type="text"] { width:100%; max-width:28rem; padding:.7rem; border:1px solid var(--border); border-radius:.55rem; font:inherit; }
+.receipt-preferences button { justify-self:start; }
+
+
+input:focus-visible, a:focus-visible {
+  outline: 3px solid var(--deep);
+  outline-offset: 3px;
+}
+.receipt-preferences input[type="text"]:focus-visible {
+  border-color: var(--deep);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Responsive media and form controls for the hostel/material support flows. */
+.hostel-update-image {
+  display: block;
+  width: 100%;
+  max-height: 22rem;
+  object-fit: cover;
+  border-radius: .65rem;
+  margin-top: .75rem;
+}
+.material-offer-form {
+  display: grid;
+  gap: .65rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.material-offer-form label {
+  display: grid;
+  gap: .35rem;
+  font-weight: 650;
+}
+.material-offer-form input,
+.material-offer-form textarea {
+  width: 100%;
+  padding: .7rem;
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+}
+.material-offer-form textarea { resize: vertical; }
+.material-offer-form button { justify-self: start; }
+.material-offer-form input:focus-visible,
+.material-offer-form textarea:focus-visible {
+  outline: 3px solid var(--deep);
+  outline-offset: 2px;
+}

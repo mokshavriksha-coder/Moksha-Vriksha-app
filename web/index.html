@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="kn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#E87516">
+  <meta name="description" content="Moksha Vriksha — seva and donation information.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <title>Moksha Vriksha</title>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-kn="ಮುಖ್ಯ ವಿಷಯಕ್ಕೆ ಹೋಗಿ" data-en="Skip to main content">ಮುಖ್ಯ ವಿಷಯಕ್ಕೆ ಹೋಗಿ</a>
+  <header class="site-header">
+    <div class="brand-mark" aria-hidden="true">ಮ</div>
+    <div class="brand-copy"><strong>Moksha Vriksha</strong><small>ಸೇವೆ · Seva</small></div>
+    <button id="language-toggle" class="language-toggle" type="button" aria-label="Switch language">English</button>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <section class="welcome" aria-labelledby="welcome-title">
+      <p class="eyebrow" data-kn="ಮೋಕ್ಷ ವೃಕ್ಷ" data-en="Moksha Vriksha">ಮೋಕ್ಷ ವೃಕ್ಷ</p>
+      <h1 id="welcome-title" data-kn="ಸೇವೆಗೆ ಸ್ವಾಗತ" data-en="Welcome to Seva">ಸೇವೆಗೆ ಸ್ವಾಗತ</h1>
+      <p class="lead" data-kn="ಮೋಕ್ಷ ವೃಕ್ಷದ ಸೇವಾ ಮಾಹಿತಿ ಮತ್ತು ಸ್ವಯಂಪ್ರೇರಿತ ಕೊಡುಗೆಗಳು." data-en="Moksha Vriksha seva information and voluntary contributions.">ಮೋಕ್ಷ ವೃಕ್ಷದ ಸೇವಾ ಮಾಹಿತಿ ಮತ್ತು ಸ್ವಯಂಪ್ರೇರಿತ ಕೊಡುಗೆಗಳು.</p>
+      <div class="notice" role="status" data-kn="ಈ ಪ್ರಗತಿಪರ ವೆಬ್ ಆಪ್‌ನ ಮೂಲ ರೂಪ ಸಿದ್ಧವಾಗಿದೆ. ಪ್ರಕಟಿತ ವಿಷಯ ಮತ್ತು ಪರಿಶೀಲಿತ ಟ್ರಸ್ಟ್/ಪಾವತಿ ವಿವರಗಳನ್ನು ಸೇರಿಸಬೇಕಿದೆ." data-en="This PWA foundation is ready for approved content and verified trust/payment details.">ಈ ಪ್ರಗತಿಪರ ವೆಬ್ ಆಪ್‌ನ ಮೂಲ ರೂಪ ಸಿದ್ಧವಾಗಿದೆ. ಪ್ರಕಟಿತ ವಿಷಯ ಮತ್ತು ಪರಿಶೀಲಿತ ಟ್ರಸ್ಟ್/ಪಾವತಿ ವಿವರಗಳನ್ನು ಸೇರಿಸಬೇಕಿದೆ.</div>
+    </section>
+    <section class="auth-panel" aria-labelledby="account-title">
+      <h2 id="account-title" data-kn="ನಿಮ್ಮ ಖಾತೆ" data-en="Your account">ನಿಮ್ಮ ಖಾತೆ</h2>
+      <p data-kn="ನಿಮ್ಮ ಸೇವಾ ದಾಖಲೆಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಪ್ರವೇಶಿಸಲು Google ಖಾತೆಯಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ." data-en="Sign in with Google to access your seva records securely.">ನಿಮ್ಮ ಸೇವಾ ದಾಖಲೆಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಪ್ರವೇಶಿಸಲು Google ಖಾತೆಯಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ.</p>
+      <div class="auth-actions">
+        <button id="sign-in" type="button" data-kn="Google ಮೂಲಕ ಸೈನ್ ಇನ್" data-en="Sign in with Google">Google ಮೂಲಕ ಸೈನ್ ಇನ್</button>
+        <button id="sign-out" type="button" class="secondary-button" hidden data-kn="ಸೈನ್ ಔಟ್" data-en="Sign out">ಸೈನ್ ಔಟ್</button>
+      </div>
+      <p id="auth-status" class="helper" role="status" aria-live="polite" data-kn="ಸೈನ್ ಇನ್ ಆಗಿಲ್ಲ." data-en="You are not signed in.">ಸೈನ್ ಇನ್ ಆಗಿಲ್ಲ.</p>
+    </section>
+    <section id="donation-history" class="donation-panel" aria-labelledby="donation-title" hidden>
+      <h2 id="donation-title" data-kn="ನಿಮ್ಮ ಸೇವಾ ದಾಖಲೆಗಳು" data-en="Your seva records">ನಿಮ್ಮ ಸೇವಾ ದಾಖಲೆಗಳು</h2>
+      <p class="helper" data-kn="ನಿಮ್ಮ ಖಾತೆಗೆ ಸಂಬಂಧಿಸಿದ ದಾಖಲೆಗಳನ್ನು ಮಾತ್ರ ಇಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ. ಪಾವತಿ ಸ್ಥಿತಿ ಟ್ರಸ್ಟ್ ಪರಿಶೀಲನೆಯ ನಂತರ ಮಾತ್ರ ದೃಢೀಕರಿಸಲಾಗುತ್ತದೆ." data-en="Only records belonging to your account are shown here. A payment is confirmed only after trust verification.">ನಿಮ್ಮ ಖಾತೆಗೆ ಸಂಬಂಧಿಸಿದ ದಾಖಲೆಗಳನ್ನು ಮಾತ್ರ ಇಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ. ಪಾವತಿ ಸ್ಥಿತಿ ಟ್ರಸ್ಟ್ ಪರಿಶೀಲನೆಯ ನಂತರ ಮಾತ್ರ ದೃಢೀಕರಿಸಲಾಗುತ್ತದೆ.</p>
+      <p id="donation-status" class="helper" role="status" aria-live="polite"></p>
+      <div id="donation-list" class="donation-list" aria-live="polite"></div>
+    </section>
+    <section id="events" class="donation-panel" hidden aria-labelledby="events-title">
+      <h2 id="events-title" data-kn="ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಪ್ರಕಟಣೆಗಳು" data-en="Events and announcements">ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಪ್ರಕಟಣೆಗಳು</h2>
+      <p id="events-status" class="helper" role="status" aria-live="polite"></p>
+      <div id="events-list" class="donation-list"></div>
+    </section>
+    <section id="blessings" class="donation-panel" hidden aria-labelledby="blessings-title">
+      <h2 id="blessings-title" data-kn="ಗುರುಜಿಯ ಆಶೀರ್ವಚನಗಳು" data-en="Guruji’s blessings and messages">ಗುರುಜಿಯ ಆಶೀರ್ವಚನಗಳು</h2>
+      <p id="blessings-status" class="helper" role="status" aria-live="polite"></p>
+      <div id="blessings-list" class="donation-list"></div>
+    </section>
+    <section id="hostel-updates" class="donation-panel" hidden aria-labelledby="hostel-updates-title">
+      <h2 id="hostel-updates-title" data-kn="ವಿದ್ಯಾರ್ಥಿ ನಿಲಯದ ಪ್ರಗತಿ" data-en="Hostel progress">ವಿದ್ಯಾರ್ಥಿ ನಿಲಯದ ಪ್ರಗತಿ</h2>
+      <p id="hostel-updates-status" class="helper" role="status" aria-live="polite"></p>
+      <div id="hostel-updates-list" class="donation-list"></div>
+    </section>
+    <section id="material-requirements" class="donation-panel" hidden aria-labelledby="material-requirements-title">
+      <h2 id="material-requirements-title" data-kn="ಪ್ರಸ್ತುತ ಸಾಮಗ್ರಿಗಳ ಅಗತ್ಯಗಳು" data-en="Current material requirements">ಪ್ರಸ್ತುತ ಸಾಮಗ್ರಿಗಳ ಅಗತ್ಯಗಳು</h2>
+      <p class="helper" data-kn="ನಿಮ್ಮ ಕೊಡುಗೆ ಆಸಕ್ತಿಯನ್ನು ಮಾತ್ರ ಇಲ್ಲಿ ದಾಖಲಿಸಲಾಗುತ್ತದೆ. ಸಾಮಗ್ರಿ ಸ್ವೀಕೃತಿ ಮತ್ತು ಪರಿಶೀಲನೆಯನ್ನು ಟ್ರಸ್ಟ್ ಪ್ರತ್ಯೇಕವಾಗಿ ದೃಢೀಕರಿಸುತ್ತದೆ." data-en="This records your offer of materials only. The trust separately confirms receipt and verification.">ನಿಮ್ಮ ಕೊಡುಗೆ ಆಸಕ್ತಿಯನ್ನು ಮಾತ್ರ ಇಲ್ಲಿ ದಾಖಲಿಸಲಾಗುತ್ತದೆ. ಸಾಮಗ್ರಿ ಸ್ವೀಕೃತಿ ಮತ್ತು ಪರಿಶೀಲನೆಯನ್ನು ಟ್ರಸ್ಟ್ ಪ್ರತ್ಯೇಕವಾಗಿ ದೃಢೀಕರಿಸುತ್ತದೆ.</p>
+      <p id="material-requirements-status" class="helper" role="status" aria-live="polite"></p>
+      <div id="material-requirements-list" class="donation-list"></div>
+    </section>
+    <section id="my-material-offers" class="donation-panel" hidden aria-labelledby="my-material-offers-title">
+      <h2 id="my-material-offers-title" data-kn="ನನ್ನ ಸಾಮಗ್ರಿ ಕೊಡುಗೆಗಳು" data-en="My material offers">ನನ್ನ ಸಾಮಗ್ರಿ ಕೊಡುಗೆಗಳು</h2>
+      <p id="my-material-offers-status" class="helper" role="status" aria-live="polite"></p>
+      <div id="my-material-offers-list" class="donation-list"></div>
+    </section>
+    <section id="trust-details" class="donation-panel" hidden aria-labelledby="trust-details-title">
+      <h2 id="trust-details-title" data-kn="ಟ್ರಸ್ಟ್ ಮತ್ತು ರಸೀದಿ ಮಾಹಿತಿ" data-en="Trust and receipt information">ಟ್ರಸ್ಟ್ ಮತ್ತು ರಸೀದಿ ಮಾಹಿತಿ</h2>
+      <div id="trust-details-content"></div>
+    </section>
+    <section id="admin-review" class="donation-panel" aria-labelledby="admin-review-title" hidden>
+      <h2 id="admin-review-title" data-kn="ಟ್ರಸ್ಟ್ ಪರಿಶೀಲನೆ" data-en="Trust review queue">ಟ್ರಸ್ಟ್ ಪರಿಶೀಲನೆ</h2>
+      <p class="helper" data-kn="ಅಧಿಕೃತ ಟ್ರಸ್ಟ್ ನಿರ್ವಾಹಕರಿಗೆ ಮಾತ್ರ. ಈ ಪಟ್ಟಿಯು ಪರಿಶೀಲನೆಗಾಗಿ ದಾಖಲೆಗಳನ್ನು ತೋರಿಸುತ್ತದೆ; ಇಲ್ಲಿ ಪಾವತಿ ದೃಢೀಕರಣ ಅಥವಾ ರಸೀದಿ ನೀಡಲಾಗುವುದಿಲ್ಲ." data-en="For authorised trust administrators only. This queue displays records for review; it does not verify payments or issue receipts.">ಅಧಿಕೃತ ಟ್ರಸ್ಟ್ ನಿರ್ವಾಹಕರಿಗೆ ಮಾತ್ರ. ಈ ಪಟ್ಟಿಯು ಪರಿಶೀಲನೆಗಾಗಿ ದಾಖಲೆಗಳನ್ನು ತೋರಿಸುತ್ತದೆ; ಇಲ್ಲಿ ಪಾವತಿ ದೃಢೀಕರಣ ಅಥವಾ ರಸೀದಿ ನೀಡಲಾಗುವುದಿಲ್ಲ.</p>
+      <p id="admin-review-status" class="helper" role="status" aria-live="polite"></p>
+      <div id="admin-review-list" class="donation-list"></div>
+    </section>
+    <section class="install-panel">
+      <h2 data-kn="ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಸ್ಥಾಪಿಸಿ" data-en="Install on your device">ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಸ್ಥಾಪಿಸಿ</h2>
+      <p data-kn="ಬ್ರೌಸರ್ ಮೆನುವಿನಿಂದ ಈ ವೆಬ್‌ಸೈಟ್ ಅನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಬಹುದು." data-en="You can add this website to your home screen from your browser menu.">ಬ್ರೌಸರ್ ಮೆನುವಿನಿಂದ ಈ ವೆಬ್‌ಸೈಟ್ ಅನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಬಹುದು.</p>
+      <button id="install-help" type="button" data-kn="ಸ್ಥಾಪನೆ ಸಹಾಯ" data-en="Installation help">ಸ್ಥಾಪನೆ ಸಹಾಯ</button>
+      <p id="install-message" class="helper" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer data-kn="© ಮೋಕ್ಷ ವೃಕ್ಷ" data-en="© Moksha Vriksha">© ಮೋಕ್ಷ ವೃಕ್ಷ</footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
