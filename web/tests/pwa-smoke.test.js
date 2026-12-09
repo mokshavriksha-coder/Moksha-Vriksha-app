@@ -268,3 +268,12 @@ test("service worker refreshes same-origin assets and preserves network response
   assert.match(worker, /networkFirst\(event\.request, "\/index\.html"\)/);
   assert.match(worker, /networkFirst\(event\.request, event\.request\)/);
 });
+
+
+test("receipt preference actions ignore stale account controls and feedback", () => {
+  const script = read("app.js");
+  const handler = script.slice(script.indexOf('save.addEventListener("click"'), script.indexOf("box.append(wantLabel"));
+  assert.match(handler, /requestId !== donationHistoryRequest \|\| auth\.currentUser\?\.uid !== user\.uid/);
+  assert.match(handler, /if \(requestId !== donationHistoryRequest \|\| auth\.currentUser\?\.uid !== user\.uid\) return/);
+  assert.match(handler, /if \(requestId === donationHistoryRequest && auth\.currentUser\?\.uid === user\.uid\)/);
+});
