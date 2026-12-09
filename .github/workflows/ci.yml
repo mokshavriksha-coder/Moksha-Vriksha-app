@@ -25,8 +25,10 @@ jobs:
           java-version: "17"
           cache: gradle
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14"
       - name: Build and test Android app
-        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+        run: gradle --no-daemon testDebugUnitTest assembleDebug
 
   pwa:
     name: PWA static validation
