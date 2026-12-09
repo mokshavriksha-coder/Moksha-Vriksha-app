@@ -169,7 +169,7 @@ private fun GurujiWelcomeScreen(onContinue: () -> Unit) {
   DisposableEffect(context) {
     val engine = TextToSpeech(context) { status ->
       ttsReady = status == TextToSpeech.SUCCESS
-      if (ttsReady) tts?.language = Locale("en", "IN")
+      if (ttsReady) engine.language = Locale("en", "IN")
     }
     tts = engine
     onDispose {
@@ -202,8 +202,7 @@ private fun GurujiWelcomeScreen(onContinue: () -> Unit) {
         Brush.verticalGradient(
           listOf(Color(0xFFFFF8F0), Color(0xFFFFE0B8), Color(0xFFFFFDF9)),
         ),
-      )
-      .clickable(onClick = onContinue),
+      ),
     contentAlignment = Alignment.Center,
   ) {
     Column(
@@ -239,6 +238,13 @@ private fun GurujiWelcomeScreen(onContinue: () -> Unit) {
             tts?.speak("Om Nahmaha Shivaya", TextToSpeech.QUEUE_FLUSH, null, "moksha-mantra")
           }
         },
+      )
+      Spacer(Modifier.size(12.dp))
+      Text(
+        text = "Tap to continue",
+        color = Color(0xFF70452B),
+        style = MaterialTheme.typography.bodySmall,
+        modifier = Modifier.clickable(onClick = onContinue),
       )
     }
   }
