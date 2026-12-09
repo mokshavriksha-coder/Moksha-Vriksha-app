@@ -231,3 +231,14 @@ test("authentication observer errors clear account data and restore sign-in", ()
   assert.match(script, /if \(donationList\) donationList\.replaceChildren\(\)/);
   assert.match(script, /if \(adminList\) adminList\.replaceChildren\(\)/);
 });
+
+
+test("PWA theme uses defined admin border colour and accessible interactive focus states", () => {
+  const css = read("styles.css");
+  assert.match(css, /#admin-review\s*\{\s*border-color:\s*var\(--primary\)/);
+  assert.doesNotMatch(css, /var\(--brand\)/);
+  assert.match(css, /button:hover\s*\{[^}]*color:\s*var\(--white\)/);
+  assert.match(css, /button:focus-visible\s*\{[^}]*outline:/);
+  assert.match(css, /input:focus-visible, a:focus-visible/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});
