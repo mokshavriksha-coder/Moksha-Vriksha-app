@@ -52,6 +52,8 @@ test("brand palette tokens are present", () => {
   for (const color of ["#E87516", "#A94B08", "#FFFFFF", "#FFF4E8"]) {
     assert.ok(css.includes(color), `Missing brand color ${color}`);
   }
+  assert.match(css, /button\s*\{[^}]*color:\s*var\(--ink\)/);
+  assert.match(css, /\.brand-mark\s*\{[^}]*color:\s*var\(--ink\)/);
 });
 
 test("starter page keeps accessible landmarks and named controls", () => {
