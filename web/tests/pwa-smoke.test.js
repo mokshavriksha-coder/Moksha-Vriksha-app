@@ -257,7 +257,7 @@ test("donation history ignores stale snapshots and errors after account changes"
 
 test("service worker refreshes same-origin assets and preserves network responses if caching fails", () => {
   const worker = read("service-worker.js");
-  assert.match(worker, /moksha-vriksha-pwa-v9/);
+  assert.match(worker, /moksha-vriksha-pwa-v10/);
   assert.match(worker, /Prefer current deployed assets/);
   assert.match(worker, /async function networkFirst\(request, fallbackKey\)/);
   assert.match(worker, /const response = await fetch\(request\)/);
@@ -276,4 +276,12 @@ test("receipt preference actions ignore stale account controls and feedback", ()
   assert.match(handler, /requestId !== donationHistoryRequest \|\| auth\.currentUser\?\.uid !== user\.uid/);
   assert.match(handler, /if \(requestId !== donationHistoryRequest \|\| auth\.currentUser\?\.uid !== user\.uid\) return/);
   assert.match(handler, /if \(requestId === donationHistoryRequest && auth\.currentUser\?\.uid === user\.uid\)/);
+});
+
+
+test("service worker caches only known static assets and skips query or dynamic routes", () => {
+  const worker = read("service-worker.js");
+  assert.match(worker, /const CACHEABLE_ASSETS = new Set\(APP_SHELL\.filter\(\(asset\) => asset !== "\/"\)\)/);
+  assert.match(worker, /!requestUrl\.search && CACHEABLE_ASSETS\.has\(requestUrl\.pathname\)/);
+  assert.doesNotMatch(worker, /event\.respondWith\(networkFirst\(event\.request, event\.request\)\);\s*\}\s*\}\);/);
 });
