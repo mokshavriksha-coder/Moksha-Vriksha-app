@@ -283,5 +283,5 @@ test("service worker caches only known static assets and skips query or dynamic 
   const worker = read("service-worker.js");
   assert.match(worker, /const CACHEABLE_ASSETS = new Set\(APP_SHELL\.filter\(\(asset\) => asset !== "\/"\)\)/);
   assert.match(worker, /!requestUrl\.search && CACHEABLE_ASSETS\.has\(requestUrl\.pathname\)/);
-  assert.doesNotMatch(worker, /event\.respondWith\(networkFirst\(event\.request, event\.request\)\);\s*\}\s*\}\);/);
+  assert.match(worker, /if \(!requestUrl\\.search && CACHEABLE_ASSETS\\.has\(requestUrl\\.pathname\)\) \{[\\s\\S]*?event\\.respondWith\(networkFirst\(event\\.request, event\\.request\)\);[\\s\\S]*?\}/);
 });
