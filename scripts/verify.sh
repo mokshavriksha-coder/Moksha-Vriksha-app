@@ -18,6 +18,10 @@ run_pwa_checks() {
   echo
   echo "== PWA smoke tests =="
   node --test web/tests/pwa-smoke.test.js
+  echo "== PWA JavaScript syntax checks =="
+  node --check --input-type=module < web/app.js
+  node --check --input-type=module < web/firebase-config.js
+  node --check web/service-worker.js
 
   echo
   echo "== PWA required-file and manifest checks =="

@@ -364,3 +364,20 @@ test("all static DOM IDs queried by the PWA script exist exactly once in the HTM
   }
   assert.equal(new Set(htmlIds).size, htmlIds.length, "HTML must not contain duplicate IDs");
 });
+
+
+test("PWA document has accessible landmarks, a skip link, and labelled sections", () => {
+  const html = read("index.html");
+  assert.match(html, /<html\\s+lang="kn"/);
+  assert.match(html, /<meta\\s+name="viewport"\\s+content="width=device-width, initial-scale=1"/);
+  assert.match(html, /<a[^>]*class="skip-link"[^>]*href="#main-content"/);
+  assert.match(html, /<main\\s+id="main-content"/);
+  assert.match(html, /<h1\\b/);
+  const sectionMatches = [...html.matchAll(/<section\\b([^>]*)>/g)];
+  assert.ok(sectionMatches.length > 0);
+  for (const section of sectionMatches) {
+    const label = section[1].match(/aria-labelledby="([^"]+)"/);
+    assert.ok(label, `Section must have an accessible name: ${section[0]}`);
+    assert.match(html, new RegExp(`<(?:h1|h2|h3)\\\\b[^>]*id="${label[1]}"`), `Missing labelled heading: ${label[1]}`);
+  }
+});
