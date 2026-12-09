@@ -193,3 +193,12 @@ test("PWA deployment instructions do not imply the site has already been publish
   assert.ok(readme.includes("This command has **not** been run"));
   assert.match(readme, /authorised domains/);
 });
+
+
+test("PWA admin bootstrap identity matches the Firestore admin authorization rule", () => {
+  const script = read("app.js");
+  const rules = fs.readFileSync(path.resolve(root, "..", "firestore.rules"), "utf8");
+  assert.match(script, /user\.emailVerified[\s\S]*?mokshavriksha@gmail\.com/);
+  assert.match(rules, /request\.auth\.token\.email_verified == true[\s\S]*?request\.auth\.token\.email == 'mokshavriksha@gmail\.com'/);
+  assert.match(rules, /exists\(\/databases\/\$\(database\)\/documents\/admins\/\$\(request\.auth\.uid\)\)/);
+});
