@@ -34,6 +34,12 @@ const donationStatus = document.querySelector("#donation-status");
 const adminSection = document.querySelector("#admin-review");
 const adminStatus = document.querySelector("#admin-review-status");
 const adminList = document.querySelector("#admin-review-list");
+const eventsSection = document.querySelector("#events");
+const eventsList = document.querySelector("#events-list");
+const eventsStatus = document.querySelector("#events-status");
+const blessingsSection = document.querySelector("#blessings");
+const blessingsList = document.querySelector("#blessings-list");
+const blessingsStatus = document.querySelector("#blessings-status");
 const trustSection = document.querySelector("#trust-details");
 const trustContent = document.querySelector("#trust-details-content");
 let language = "kn";
@@ -45,6 +51,7 @@ let stopDonationListener = null;
 let donationHistoryRequest = 0;
 let adminReviewRequest = 0;
 let trustDetailsRequest = 0;
+let communityContentRequest = 0;
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 
@@ -67,6 +74,15 @@ const messages = {
     failed: "ವಿಫಲವಾಗಿದೆ",
     cancelled: "ರದ್ದುಪಡಿಸಲಾಗಿದೆ",
     receipt: "ರಸೀದಿ ಸಂಖ್ಯೆ",
+    eventsTitle: "ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಪ್ರಕಟಣೆಗಳು",
+    eventsLoading: "ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
+    eventsEmpty: "ಪ್ರಕಟಿತ ಕಾರ್ಯಕ್ರಮಗಳಿಲ್ಲ.",
+    eventsError: "ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+    blessingsTitle: "ಗುರುಜಿಯ ಆಶೀರ್ವಚನಗಳು",
+    blessingsLoading: "ಆಡಿಯೋ ಸಂದೇಶಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
+    blessingsEmpty: "ಪ್ರಕಟಿತ ಆಡಿಯೋ ಸಂದೇಶಗಳಿಲ್ಲ.",
+    blessingsError: "ಆಡಿಯೋ ಸಂದೇಶಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+    audioUnavailable: "ಈ ಸಂದೇಶಕ್ಕೆ ಆಡಿಯೋ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.",
     adminTitle: "ಟ್ರಸ್ಟ್ ಪರಿಶೀಲನೆ",
     adminLoading: "ಪರಿಶೀಲನೆ ಬಾಕಿ ಇರುವ ದಾಖಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
     adminEmpty: "ಪರಿಶೀಲನೆಗೆ ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ.",
@@ -95,6 +111,15 @@ const messages = {
     failed: "Failed",
     cancelled: "Cancelled",
     receipt: "Receipt number",
+    eventsTitle: "Events and announcements",
+    eventsLoading: "Loading events…",
+    eventsEmpty: "There are no published events.",
+    eventsError: "Could not load events.",
+    blessingsTitle: "Guruji’s blessings and messages",
+    blessingsLoading: "Loading audio messages…",
+    blessingsEmpty: "There are no published audio messages.",
+    blessingsError: "Could not load audio messages.",
+    audioUnavailable: "Audio is not available for this message yet.",
     adminTitle: "Trust review queue",
     adminLoading: "Loading donations awaiting review…",
     adminEmpty: "There are no donations awaiting review.",
@@ -118,6 +143,7 @@ function setLanguage(nextLanguage) {
   installMessage.textContent = "";
   if (auth.currentUser) {
     loadDonationHistory(auth.currentUser);
+    loadCommunityContent();
     loadAdminReview(auth.currentUser);
     loadTrustDetails();
     authStatus.textContent = messages[language].signedIn(
@@ -231,6 +257,97 @@ async function loadAdminReview(user) {
     console.error("Could not load admin donation review queue:", error);
     adminSection.hidden = false;
     adminStatus.textContent = messages[language].adminError;
+  }
+}
+
+async function loadCommunityContent() {
+  const requestId = ++communityContentRequest;
+  if (!eventsSection || !eventsList || !eventsStatus || !blessingsSection || !blessingsList || !blessingsStatus) return;
+  eventsSection.hidden = false;
+  blessingsSection.hidden = false;
+  eventsStatus.textContent = messages[language].eventsLoading;
+  blessingsStatus.textContent = messages[language].blessingsLoading;
+  eventsList.replaceChildren();
+  blessingsList.replaceChildren();
+  try {
+    const [eventSnapshot, blessingSnapshot] = await Promise.all([
+      getDocs(query(collection(db, "events"), where("published", "==", true))),
+      getDocs(query(collection(db, "blessings"), where("published", "==", true))),
+    ]);
+    if (requestId !== communityContentRequest || !auth.currentUser) return;
+    const events = eventSnapshot.docs.map((item) => item.data()).sort((a, b) => {
+      const left = a.createdAt?.toMillis?.() || 0;
+      const right = b.createdAt?.toMillis?.() || 0;
+      return right - left;
+    });
+    if (!events.length) eventsStatus.textContent = messages[language].eventsEmpty;
+    else {
+      eventsStatus.textContent = "";
+      events.slice(0, 20).forEach((event) => {
+        const card = document.createElement("article");
+        card.className = "donation-record";
+        const title = document.createElement("h3");
+        title.textContent = language === "kn" ? (event.titleKn || event.titleEn || "") : (event.titleEn || event.titleKn || "");
+        const date = document.createElement("p");
+        date.className = "helper";
+        date.textContent = [event.eventDateText, event.eventTimeText, language === "kn" ? event.locationKn : event.locationEn].filter(Boolean).join(" · ");
+        const description = document.createElement("p");
+        description.textContent = language === "kn" ? (event.descriptionKn || event.descriptionEn || "") : (event.descriptionEn || event.descriptionKn || "");
+        card.append(title, date, description);
+        if (event.cancelled === true) {
+          const cancelled = document.createElement("p");
+          cancelled.className = "donation-record-status";
+          cancelled.textContent = language === "kn" ? "ಕಾರ್ಯಕ್ರಮ ರದ್ದಾಗಿದೆ" : "Event cancelled";
+          card.append(cancelled);
+        }
+        eventsList.append(card);
+      });
+    }
+    const blessings = blessingSnapshot.docs.map((item) => item.data()).sort((a, b) => {
+      const left = a.createdAt?.toMillis?.() || 0;
+      const right = b.createdAt?.toMillis?.() || 0;
+      return right - left;
+    });
+    if (!blessings.length) blessingsStatus.textContent = messages[language].blessingsEmpty;
+    else {
+      blessingsStatus.textContent = "";
+      blessings.slice(0, 20).forEach((blessing) => {
+        const card = document.createElement("article");
+        card.className = "donation-record";
+        const title = document.createElement("h3");
+        title.textContent = language === "kn" ? (blessing.titleKn || blessing.titleEn || "") : (blessing.titleEn || blessing.titleKn || "");
+        const date = document.createElement("p");
+        date.className = "helper";
+        date.textContent = [blessing.dateText, blessing.category].filter(Boolean).join(" · ");
+        const description = document.createElement("p");
+        description.textContent = language === "kn" ? (blessing.descriptionKn || blessing.descriptionEn || "") : (blessing.descriptionEn || blessing.descriptionKn || "");
+        card.append(title, date, description);
+        if (typeof blessing.audioUrl === "string" && blessing.audioUrl.trim()) {
+          try {
+            const audioUrl = new URL(blessing.audioUrl);
+            if (audioUrl.protocol === "https:") {
+              const audio = document.createElement("audio");
+              audio.controls = true;
+              audio.preload = "none";
+              audio.src = audioUrl.href;
+              audio.setAttribute("aria-label", title.textContent);
+              card.append(audio);
+            }
+          } catch { /* Ignore malformed media URLs from unpublished or legacy records. */ }
+        } else {
+          const unavailable = document.createElement("p");
+          unavailable.className = "helper";
+          unavailable.textContent = messages[language].audioUnavailable;
+          card.append(unavailable);
+        }
+        blessingsList.append(card);
+      });
+    }
+  } catch (error) {
+    if (requestId !== communityContentRequest) return;
+    console.error("Could not load published community content:", error);
+    eventsStatus.textContent = messages[language].eventsError;
+    blessingsStatus.textContent = messages[language].blessingsError;
   }
 }
 
@@ -358,11 +475,17 @@ onAuthStateChanged(auth, (user) => {
   if (donationSection) donationSection.hidden = !signedIn;
   if (signedIn) {
     loadDonationHistory(user);
+    loadCommunityContent();
     loadAdminReview(user);
     loadTrustDetails();
   } else {
     adminReviewRequest += 1;
+    communityContentRequest += 1;
     trustDetailsRequest += 1;
+    if (eventsSection) eventsSection.hidden = true;
+    if (eventsList) eventsList.replaceChildren();
+    if (blessingsSection) blessingsSection.hidden = true;
+    if (blessingsList) blessingsList.replaceChildren();
     if (adminSection) adminSection.hidden = true;
     if (adminList) adminList.replaceChildren();
     if (trustSection) trustSection.hidden = true;
@@ -383,7 +506,12 @@ onAuthStateChanged(auth, (user) => {
     stopDonationListener = null;
   }
   adminReviewRequest += 1;
+  communityContentRequest += 1;
   trustDetailsRequest += 1;
+  if (eventsSection) eventsSection.hidden = true;
+  if (eventsList) eventsList.replaceChildren();
+  if (blessingsSection) blessingsSection.hidden = true;
+  if (blessingsList) blessingsList.replaceChildren();
   if (donationSection) donationSection.hidden = true;
   if (donationList) donationList.replaceChildren();
   if (adminSection) adminSection.hidden = true;
