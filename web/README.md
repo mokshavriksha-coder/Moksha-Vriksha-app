@@ -11,7 +11,7 @@ This is a static installable/offline-capable shell. Serve it over HTTPS in produ
 | Static app shell, Kannada-first and English toggle | Implemented; source-level smoke tests pass |
 | Web app manifest and icon | Implemented; verify installability in target browsers |
 | Same-origin GET service-worker caching and offline shell fallback | Implemented; requires real-browser offline testing |
-| Automated source smoke tests | 7 tests currently pass in the recorded local run |
+| Automated source smoke tests | 9 tests defined; latest changes not yet run |
 | Browser/device QA and accessibility verification | Not yet completed |
 | Approved trust content and verified donation details | Awaiting confirmation |
 | Live payment initiation and server-side payment verification | Not implemented; review required |
