@@ -44,3 +44,5 @@ footer { padding:1.5rem; text-align:center; color:var(--muted); border-top:1px s
 .donation-record h3 { margin:0 0 .4rem; font-size:1.2rem; }
 .donation-record p { margin:.3rem 0; }
 .donation-record-status { font-weight:700; color:var(--deep); }
+
+#admin-review { border-color: var(--brand); }
