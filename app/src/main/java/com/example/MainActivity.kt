@@ -236,7 +236,6 @@ private fun GurujiWelcomeScreen(onContinue: () -> Unit) {
         modifier = Modifier.clickable {
           if (ttsReady) {
             tts?.let { engine ->
-              engine.setSpeechRate(0.72f)
               engine.speak("Om Nahmaha Shivaya", TextToSpeech.QUEUE_FLUSH, null, "moksha-mantra")
             }
           }
