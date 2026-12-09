@@ -37,3 +37,10 @@ button:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
 .helper { color:var(--muted); }
 footer { padding:1.5rem; text-align:center; color:var(--muted); border-top:1px solid var(--border); }
 @media (max-width: 420px) { .site-header { gap:.5rem; padding-inline:.75rem; } .brand-mark { flex-basis:2.3rem; width:2.3rem; height:2.3rem; } .language-toggle { padding:.5rem; } }
+
+.donation-panel { margin:1.5rem 0; padding:1.5rem; border:1px solid var(--border); border-radius:1rem; }
+.donation-list { display:grid; gap:.75rem; }
+.donation-record { padding:1rem; border:1px solid var(--border); border-radius:.75rem; background:var(--soft); }
+.donation-record h3 { margin:0 0 .4rem; font-size:1.2rem; }
+.donation-record p { margin:.3rem 0; }
+.donation-record-status { font-weight:700; color:var(--deep); }
