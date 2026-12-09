@@ -16,6 +16,8 @@ import {
   onSnapshot,
   orderBy,
   query,
+  serverTimestamp,
+  updateDoc,
   where,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
@@ -32,6 +34,8 @@ const donationStatus = document.querySelector("#donation-status");
 const adminSection = document.querySelector("#admin-review");
 const adminStatus = document.querySelector("#admin-review-status");
 const adminList = document.querySelector("#admin-review-list");
+const trustSection = document.querySelector("#trust-details");
+const trustContent = document.querySelector("#trust-details-content");
 let language = "kn";
 
 const app = initializeApp(firebaseConfig);
@@ -67,6 +71,7 @@ const messages = {
     donor: "ದಾನಿ ಖಾತೆ",
     paymentReference: "ಪಾವತಿ ಉಲ್ಲೇಖ",
     category: "ವರ್ಗ",
+    savePreferences: "ಆದ್ಯತೆಗಳನ್ನು ಉಳಿಸಿ", preferencesSaved: "ರಸೀದಿ ಆದ್ಯತೆಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ.", preferencesError: "ಆದ್ಯತೆಗಳನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.", receiptPreference: "ರಸೀದಿ ಬೇಕು", hideDonor: "ರಸೀದಿಯಲ್ಲಿ ನನ್ನ ವಿವರಗಳನ್ನು ಮರೆಮಾಡಿ", receiptName: "ರಸೀದಿಯಲ್ಲಿನ ಹೆಸರು (ಐಚ್ಛಿಕ)", verifiedPreferences: "ಪಾವತಿ ಪರಿಶೀಲನೆಯಾಗಿದೆ; ಆದ್ಯತೆಗಳನ್ನು ಬದಲಾಯಿಸಲಾಗುವುದಿಲ್ಲ.",
   },
   en: {
     signedOut: "You are not signed in.",
@@ -92,6 +97,7 @@ const messages = {
     donor: "Donor account",
     paymentReference: "Payment reference",
     category: "Category",
+    savePreferences: "Save preferences", preferencesSaved: "Receipt preferences saved.", preferencesError: "Could not save preferences.", receiptPreference: "I want a receipt", hideDonor: "Hide my details on the receipt", receiptName: "Name to show on receipt (optional)", verifiedPreferences: "Payment is verified; preferences can no longer be changed.",
   },
 };
 
@@ -211,6 +217,25 @@ function donationStatusLabel(status) {
   return labels[status] || messages[language].pending;
 }
 
+async function loadTrustDetails() {
+  if (!trustSection || !trustContent) return;
+  trustSection.hidden = true; trustContent.replaceChildren();
+  try {
+    const snap = await getDoc(doc(db, "matha_config", "main"));
+    if (!snap.exists()) return;
+    const data = snap.data(); if (data.trustDetailsPublished !== true) return;
+    const fields = language === "kn"
+      ? [["ಟ್ರಸ್ಟ್ ಹೆಸರು", data.trustNameKn], ["ವಿಳಾಸ", data.trustAddressKn], ["ಸಂಪರ್ಕ", data.trustContactKn], ["ರಸೀದಿ ಸೂಚನೆ", data.trustReceiptNotesKn]]
+      : [["Trust name", data.trustNameEn], ["Address", data.trustAddressEn], ["Contact", data.trustContactEn], ["Receipt notes", data.trustReceiptNotesEn]];
+    for (const [label, value] of fields) {
+      if (typeof value !== "string" || !value.trim()) continue;
+      const p = document.createElement("p"); const strong = document.createElement("strong"); strong.textContent = label + ": ";
+      p.append(strong, document.createTextNode(value)); trustContent.append(p);
+    }
+    if (trustContent.childElementCount) trustSection.hidden = false;
+  } catch (error) { console.error("Could not load published trust details:", error); }
+}
+
 function loadDonationHistory(user) {
   if (stopDonationListener) stopDonationListener();
   if (!donationSection || !donationList || !donationStatus) return;
@@ -246,6 +271,25 @@ function loadDonationHistory(user) {
         ? new Intl.DateTimeFormat(language === "kn" ? "kn-IN" : "en-IN", { dateStyle: "medium" }).format(createdAt)
         : "";
       item.append(heading, status, date);
+      if (donation.paymentStatus !== "verified") {
+        const box = document.createElement("div"); box.className = "receipt-preferences";
+        const wantLabel = document.createElement("label"); const want = document.createElement("input"); want.type = "checkbox"; want.checked = donation.wantsReceipt !== false;
+        wantLabel.append(want, document.createTextNode(" " + messages[language].receiptPreference));
+        const hideLabel = document.createElement("label"); const hide = document.createElement("input"); hide.type = "checkbox"; hide.checked = donation.hideDonorDetailsOnReceipt === true;
+        hideLabel.append(hide, document.createTextNode(" " + messages[language].hideDonor));
+        const name = document.createElement("input"); name.type = "text"; name.maxLength = 100; name.value = donation.receiptDonorName || ""; name.placeholder = messages[language].receiptName; name.setAttribute("aria-label", messages[language].receiptName);
+        const save = document.createElement("button"); save.type = "button"; save.textContent = messages[language].savePreferences;
+        const feedback = document.createElement("p"); feedback.className = "helper"; feedback.setAttribute("role", "status");
+        save.addEventListener("click", async () => {
+          save.disabled = true;
+          try {
+            await updateDoc(doc(db, "users", user.uid, "donations", donationDoc.id), { wantsReceipt: want.checked, hideDonorDetailsOnReceipt: hide.checked, receiptDonorName: name.value.trim(), updatedAt: serverTimestamp() });
+            feedback.textContent = messages[language].preferencesSaved;
+          } catch (error) { console.error("Could not save receipt preferences:", error); feedback.textContent = messages[language].preferencesError; }
+          finally { save.disabled = false; }
+        });
+        box.append(wantLabel, hideLabel, name, save, feedback); item.append(box);
+      }
       if (donation.paymentStatus === "verified" && donation.receiptNumber) {
         const receipt = document.createElement("p");
         receipt.className = "helper";
@@ -270,10 +314,13 @@ onAuthStateChanged(auth, (user) => {
   if (signedIn) {
     loadDonationHistory(user);
     loadAdminReview(user);
+    loadTrustDetails();
   } else {
     adminReviewRequest += 1;
     if (adminSection) adminSection.hidden = true;
     if (adminList) adminList.replaceChildren();
+    if (trustSection) trustSection.hidden = true;
+    if (trustContent) trustContent.replaceChildren();
   }
   signInButton.hidden = signedIn;
   signInButton.disabled = signedIn;
