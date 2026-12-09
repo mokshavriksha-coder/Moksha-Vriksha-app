@@ -47,6 +47,9 @@ const hostelStatus = document.querySelector("#hostel-updates-status");
 const materialsSection = document.querySelector("#material-requirements");
 const materialsList = document.querySelector("#material-requirements-list");
 const materialsStatus = document.querySelector("#material-requirements-status");
+const pledgesSection = document.querySelector("#my-material-offers");
+const pledgesList = document.querySelector("#my-material-offers-list");
+const pledgesStatus = document.querySelector("#my-material-offers-status");
 const trustSection = document.querySelector("#trust-details");
 const trustContent = document.querySelector("#trust-details-content");
 let language = "kn";
@@ -92,7 +95,7 @@ const messages = {
     blessingsError: "ಆಡಿಯೋ ಸಂದೇಶಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
     audioUnavailable: "ಈ ಸಂದೇಶಕ್ಕೆ ಆಡಿಯೋ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.",
     hostelTitle: "ವಿದ್ಯಾರ್ಥಿ ನಿಲಯದ ಪ್ರಗತಿ", hostelLoading: "ನಿಲಯದ ಪ್ರಗತಿ ಮಾಹಿತಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…", hostelEmpty: "ಪ್ರಕಟಿತ ಪ್ರಗತಿ ಮಾಹಿತಿಯಿಲ್ಲ.", hostelError: "ನಿಲಯದ ಮಾಹಿತಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
-    materialsTitle: "ಪ್ರಸ್ತುತ ಸಾಮಗ್ರಿಗಳ ಅಗತ್ಯಗಳು", materialsLoading: "ಅಗತ್ಯಗಳ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…", materialsEmpty: "ಪ್ರಸ್ತುತ ಸಕ್ರಿಯ ಸಾಮಗ್ರಿ ಅಗತ್ಯಗಳಿಲ್ಲ.", materialsError: "ಸಾಮಗ್ರಿ ಅಗತ್ಯಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.", quantityLabel: "ನೀವು ನೀಡಬಹುದಾದ ಪ್ರಮಾಣ", deliveryLabel: "ವಿತರಣಾ ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)", offerButton: "ಸಾಮಗ್ರಿ ನೀಡಲು ತಿಳಿಸಿ", offerSending: "ನಿಮ್ಮ ಮಾಹಿತಿ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…", offerSuccess: "ನಿಮ್ಮ ಸಾಮಗ್ರಿ ಕೊಡುಗೆ ಆಸಕ್ತಿಯನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ. ಟ್ರಸ್ಟ್ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುವ ಮೊದಲು ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.", offerError: "ಮಾಹಿತಿಯನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    materialsTitle: "ಪ್ರಸ್ತುತ ಸಾಮಗ್ರಿಗಳ ಅಗತ್ಯಗಳು", materialsLoading: "ಅಗತ್ಯಗಳ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…", materialsEmpty: "ಪ್ರಸ್ತುತ ಸಕ್ರಿಯ ಸಾಮಗ್ರಿ ಅಗತ್ಯಗಳಿಲ್ಲ.", materialsError: "ಸಾಮಗ್ರಿ ಅಗತ್ಯಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.", quantityLabel: "ನೀವು ನೀಡಬಹುದಾದ ಪ್ರಮಾಣ", deliveryLabel: "ವಿತರಣಾ ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)", offerButton: "ಸಾಮಗ್ರಿ ನೀಡಲು ತಿಳಿಸಿ", offerSending: "ನಿಮ್ಮ ಮಾಹಿತಿ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…", offerSuccess: "ನಿಮ್ಮ ಸಾಮಗ್ರಿ ಕೊಡುಗೆ ಆಸಕ್ತಿಯನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ. ಟ್ರಸ್ಟ್ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುವ ಮೊದಲು ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.", offerError: "ಮಾಹಿತಿಯನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.", myOffersTitle: "ನನ್ನ ಸಾಮಗ್ರಿ ಕೊಡುಗೆಗಳು", myOffersLoading: "ನಿಮ್ಮ ಕೊಡುಗೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…", myOffersEmpty: "ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಸಾಮಗ್ರಿ ಕೊಡುಗೆ ಸಲ್ಲಿಸಿಲ್ಲ.", myOffersError: "ನಿಮ್ಮ ಕೊಡುಗೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.", offerSubmitted: "ಟ್ರಸ್ಟ್ ಪರಿಶೀಲನೆಗೆ ಸಲ್ಲಿಸಲಾಗಿದೆ", offerReceived: "ಸ್ವೀಕೃತಿ ದೃಢೀಕರಿಸಲಾಗಿದೆ", offerCancelled: "ರದ್ದುಪಡಿಸಲಾಗಿದೆ", cancelOffer: "ಕೊಡುಗೆ ರದ್ದುಪಡಿಸಿ", cancelOfferConfirm: "ಈ ಸಾಮಗ್ರಿ ಕೊಡುಗೆಯನ್ನು ರದ್ದುಪಡಿಸಬೇಕೆ?", offerCancelSuccess: "ಕೊಡುಗೆ ರದ್ದುಪಡಿಸಲಾಗಿದೆ.", offerCancelError: "ಕೊಡುಗೆಯನ್ನು ರದ್ದುಪಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
     adminTitle: "ಟ್ರಸ್ಟ್ ಪರಿಶೀಲನೆ",
     adminLoading: "ಪರಿಶೀಲನೆ ಬಾಕಿ ಇರುವ ದಾಖಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
     adminEmpty: "ಪರಿಶೀಲನೆಗೆ ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ.",
@@ -131,7 +134,7 @@ const messages = {
     blessingsError: "Could not load audio messages.",
     audioUnavailable: "Audio is not available for this message yet.",
     hostelTitle: "Hostel progress", hostelLoading: "Loading hostel progress…", hostelEmpty: "There are no published progress updates.", hostelError: "Could not load hostel updates.",
-    materialsTitle: "Current material requirements", materialsLoading: "Loading current requirements…", materialsEmpty: "There are no active material requirements.", materialsError: "Could not load material requirements.", quantityLabel: "Quantity you can offer", deliveryLabel: "Delivery note (optional)", offerButton: "Offer materials", offerSending: "Sending your offer…", offerSuccess: "Your material offer enquiry has been recorded. The trust will review it and follow up.", offerError: "Could not send your enquiry. Please try again.",
+    materialsTitle: "Current material requirements", materialsLoading: "Loading current requirements…", materialsEmpty: "There are no active material requirements.", materialsError: "Could not load material requirements.", quantityLabel: "Quantity you can offer", deliveryLabel: "Delivery note (optional)", offerButton: "Offer materials", offerSending: "Sending your offer…", offerSuccess: "Your material offer enquiry has been recorded. The trust will review it and follow up.", offerError: "Could not send your enquiry. Please try again.", myOffersTitle: "My material offers", myOffersLoading: "Loading your offers…", myOffersEmpty: "You have not submitted any material offers yet.", myOffersError: "Could not load your material offers.", offerSubmitted: "Submitted for trust review", offerReceived: "Receipt confirmed by the trust", offerCancelled: "Cancelled", cancelOffer: "Cancel offer", cancelOfferConfirm: "Cancel this material offer?", offerCancelSuccess: "Your offer has been cancelled.", offerCancelError: "Could not cancel your offer.",
     adminTitle: "Trust review queue",
     adminLoading: "Loading donations awaiting review…",
     adminEmpty: "There are no donations awaiting review.",
@@ -375,9 +378,10 @@ async function loadHostelAndMaterials() {
   hostelList.replaceChildren();
   materialsList.replaceChildren();
   try {
-    const [hostelSnapshot, materialSnapshot] = await Promise.all([
+    const [hostelSnapshot, materialSnapshot, pledgeSnapshot] = await Promise.all([
       getDocs(query(collection(db, "hostel_updates"), where("published", "==", true))),
       getDocs(query(collection(db, "material_requirements"), where("active", "==", true))),
+      getDocs(query(collection(db, "material_pledges"), where("userId", "==", user.uid))),
     ]);
     if (requestId !== hostelMaterialsRequest || auth.currentUser?.uid !== user.uid) return;
     const hostelUpdates = hostelSnapshot.docs.map((item) => item.data())
@@ -476,6 +480,7 @@ async function loadHostelAndMaterials() {
             if (requestId !== hostelMaterialsRequest || auth.currentUser?.uid !== user.uid) return;
             status.textContent = messages[language].offerSuccess;
             form.reset();
+            loadHostelAndMaterials();
           } catch (error) {
             console.error("Could not submit material enquiry:", error);
             if (requestId === hostelMaterialsRequest && auth.currentUser?.uid === user.uid) status.textContent = messages[language].offerError;
@@ -488,6 +493,58 @@ async function loadHostelAndMaterials() {
         card.append(form);
         materialsList.append(card);
       });
+
+    }
+    if (pledgesSection && pledgesList && pledgesStatus) {
+      pledgesSection.hidden = false;
+      pledgesList.replaceChildren();
+      const offers = pledgeSnapshot.docs.map((item) => ({ id: item.id, ...item.data() }))
+        .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+      if (!offers.length) pledgesStatus.textContent = messages[language].myOffersEmpty;
+      else {
+        pledgesStatus.textContent = "";
+        offers.slice(0, 50).forEach((offer) => {
+          const card = document.createElement("article");
+          card.className = "donation-record";
+          const heading = document.createElement("h3");
+          heading.textContent = language === "kn" ? (offer.requirementNameKn || offer.requirementNameEn || "") : (offer.requirementNameEn || offer.requirementNameKn || "");
+          const quantity = document.createElement("p");
+          quantity.textContent = offer.quantityOffered || "";
+          const state = document.createElement("p");
+          state.className = "helper";
+          state.textContent = offer.enquiryStatus === "confirmed_received" ? messages[language].offerReceived
+            : offer.enquiryStatus === "cancelled" ? messages[language].offerCancelled : messages[language].offerSubmitted;
+          card.append(heading, quantity, state);
+          if (offer.enquiryStatus === "submitted") {
+            const cancel = document.createElement("button");
+            cancel.type = "button";
+            cancel.textContent = messages[language].cancelOffer;
+            cancel.addEventListener("click", async () => {
+              if (!window.confirm(messages[language].cancelOfferConfirm)) return;
+              const currentUser = auth.currentUser;
+              if (!currentUser || currentUser.uid !== user.uid || requestId !== hostelMaterialsRequest) return;
+              cancel.disabled = true;
+              try {
+                await updateDoc(doc(db, "material_pledges", offer.id), {
+                  enquiryStatus: "cancelled",
+                  updatedAt: serverTimestamp(),
+                });
+                if (requestId !== hostelMaterialsRequest || auth.currentUser?.uid !== user.uid) return;
+                state.textContent = messages[language].offerCancelled;
+                cancel.remove();
+              } catch (error) {
+                console.error("Could not cancel material offer:", error);
+                if (requestId === hostelMaterialsRequest && auth.currentUser?.uid === user.uid) {
+                  state.textContent = messages[language].offerCancelError;
+                  cancel.disabled = false;
+                }
+              }
+            });
+            card.append(cancel);
+          }
+          pledgesList.append(card);
+        });
+      }
     }
   } catch (error) {
     if (requestId !== hostelMaterialsRequest) return;
@@ -638,6 +695,8 @@ onAuthStateChanged(auth, (user) => {
     if (hostelList) hostelList.replaceChildren();
     if (materialsSection) materialsSection.hidden = true;
     if (materialsList) materialsList.replaceChildren();
+    if (pledgesSection) pledgesSection.hidden = true;
+    if (pledgesList) pledgesList.replaceChildren();
     if (adminSection) adminSection.hidden = true;
     if (adminList) adminList.replaceChildren();
     if (trustSection) trustSection.hidden = true;
@@ -669,6 +728,8 @@ onAuthStateChanged(auth, (user) => {
   if (hostelList) hostelList.replaceChildren();
   if (materialsSection) materialsSection.hidden = true;
   if (materialsList) materialsList.replaceChildren();
+  if (pledgesSection) pledgesSection.hidden = true;
+  if (pledgesList) pledgesList.replaceChildren();
   if (donationSection) donationSection.hidden = true;
   if (donationList) donationList.replaceChildren();
   if (adminSection) adminSection.hidden = true;
