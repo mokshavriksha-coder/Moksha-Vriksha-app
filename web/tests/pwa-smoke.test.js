@@ -258,7 +258,7 @@ test("donation history ignores stale snapshots and errors after account changes"
 test("service worker refreshes same-origin assets and preserves network responses if caching fails", () => {
   const worker = read("service-worker.js");
   assert.match(worker, /moksha-vriksha-pwa-v10/);
-  assert.match(worker, /Prefer current deployed assets/);
+  assert.match(worker, /Only cache the known static app assets/);
   assert.match(worker, /async function networkFirst\(request, fallbackKey\)/);
   assert.match(worker, /const response = await fetch\(request\)/);
   assert.match(worker, /await cache\.put\(fallbackKey, response\.clone\(\)\)/);
