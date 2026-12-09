@@ -171,3 +171,25 @@ test("PWA release documentation matches implemented features and outstanding blo
   assert.match(readme, /Real-browser\/device QA\s*\| Not yet completed/);
   assert.match(readme, /A passing CI run does not replace these live checks/);
 });
+
+
+test("Firebase Hosting serves the PWA from web with revalidation for update-sensitive assets", () => {
+  const config = JSON.parse(fs.readFileSync(path.resolve(root, "..", "firebase.json"), "utf8"));
+  const project = JSON.parse(fs.readFileSync(path.resolve(root, "..", ".firebaserc"), "utf8"));
+  assert.equal(config.hosting.public, "web");
+  assert.equal(project.projects.default, "gen-lang-client-0934581569");
+  const headers = config.hosting.headers;
+  for (const source of ["/service-worker.js", "/index.html", "/manifest.webmanifest", "/app.js", "/styles.css", "/firebase-config.js"]) {
+    const entry = headers.find((item) => item.source === source);
+    assert.ok(entry, `Missing Hosting cache policy for ${source}`);
+    assert.ok(entry.headers.some((header) => header.key.toLowerCase() === "cache-control" && header.value === "no-cache"));
+  }
+  assert.ok(config.firestore, "Existing Firestore deployment configuration must be preserved");
+});
+
+test("PWA deployment instructions do not imply the site has already been published", () => {
+  const readme = read("README.md");
+  assert.match(readme, /firebase deploy --only hosting/);
+  assert.match(readme, /This command has **not** been run/);
+  assert.match(readme, /authorised domains/);
+});
