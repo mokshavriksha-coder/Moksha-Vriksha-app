@@ -87,7 +87,20 @@ test("starter shell does not present an unverified payment as successful", () =>
 
 test("service worker precaches every required local shell asset", () => {
   const worker = read("service-worker.js");
-  for (const asset of ["/", "/index.html", "/styles.css", "/app.js", "/manifest.webmanifest", "/icon.svg"]) {
+  for (const asset of ["/", "/index.html", "/styles.css", "/app.js", "/firebase-config.js", "/manifest.webmanifest", "/icon.svg"]) {
     assert.match(worker, new RegExp(`["']${asset.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}["']`), `Missing app-shell asset: ${asset}`);
   }
+});
+
+test("PWA uses the registered Moksha Vriksha Firebase web app and Google sign-in", () => {
+  const config = read("firebase-config.js");
+  const script = read("app.js");
+  const html = read("index.html");
+  assert.match(config, /projectId: "gen-lang-client-0934581569"/);
+  assert.match(config, /messagingSenderId: "143555625416"/);
+  assert.match(config, /appId: "1:143555625416:web:7b8b461b15f19624e400fd"/);
+  assert.match(script, /signInWithPopup\(auth, googleProvider\)/);
+  assert.match(script, /onAuthStateChanged\(auth/);
+  assert.match(html, /id="sign-in"/);
+  assert.match(html, /id="sign-out"/);
 });
