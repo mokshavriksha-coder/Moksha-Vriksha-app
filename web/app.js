@@ -71,6 +71,7 @@ const messages = {
     donor: "ದಾನಿ ಖಾತೆ",
     paymentReference: "ಪಾವತಿ ಉಲ್ಲೇಖ",
     category: "ವರ್ಗ",
+    receiptRequested: "ರಸೀದಿ ಬೇಕಾಗಿದೆ", receiptNotRequested: "ರಸೀದಿ ಬೇಡ", donorHidden: "ರಸೀದಿಯಲ್ಲಿ ದಾನಿ ವಿವರ ಮರೆಮಾಡಲಾಗಿದೆ", receiptNameAdmin: "ರಸೀದಿ ಹೆಸರು",
     savePreferences: "ಆದ್ಯತೆಗಳನ್ನು ಉಳಿಸಿ", preferencesSaved: "ರಸೀದಿ ಆದ್ಯತೆಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ.", preferencesError: "ಆದ್ಯತೆಗಳನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.", receiptPreference: "ರಸೀದಿ ಬೇಕು", hideDonor: "ರಸೀದಿಯಲ್ಲಿ ನನ್ನ ವಿವರಗಳನ್ನು ಮರೆಮಾಡಿ", receiptName: "ರಸೀದಿಯಲ್ಲಿನ ಹೆಸರು (ಐಚ್ಛಿಕ)", verifiedPreferences: "ಪಾವತಿ ಪರಿಶೀಲನೆಯಾಗಿದೆ; ಆದ್ಯತೆಗಳನ್ನು ಬದಲಾಯಿಸಲಾಗುವುದಿಲ್ಲ.",
   },
   en: {
@@ -97,6 +98,7 @@ const messages = {
     donor: "Donor account",
     paymentReference: "Payment reference",
     category: "Category",
+    receiptRequested: "Receipt requested", receiptNotRequested: "No receipt requested", donorHidden: "Donor details hidden on receipt", receiptNameAdmin: "Receipt name",
     savePreferences: "Save preferences", preferencesSaved: "Receipt preferences saved.", preferencesError: "Could not save preferences.", receiptPreference: "I want a receipt", hideDonor: "Hide my details on the receipt", receiptName: "Name to show on receipt (optional)", verifiedPreferences: "Payment is verified; preferences can no longer be changed.",
   },
 };
@@ -189,6 +191,20 @@ async function loadAdminReview(user) {
       category.className = "helper";
       category.textContent = `${messages[language].category}: ${String(donation.category || "—")}`;
       record.append(amount, state, donor, category);
+      const receiptPreference = document.createElement("p");
+      receiptPreference.className = "helper";
+      receiptPreference.textContent = donation.wantsReceipt === true
+        ? messages[language].receiptRequested
+        : messages[language].receiptNotRequested;
+      record.append(receiptPreference);
+      if (donation.wantsReceipt === true && donation.hideDonorDetailsOnReceipt === true) {
+        const privacy = document.createElement("p"); privacy.className = "helper";
+        privacy.textContent = messages[language].donorHidden; record.append(privacy);
+      } else if (donation.wantsReceipt === true && donation.receiptDonorName) {
+        const receiptName = document.createElement("p"); receiptName.className = "helper";
+        receiptName.textContent = `${messages[language].receiptNameAdmin}: ${String(donation.receiptDonorName)}`;
+        record.append(receiptName);
+      }
       if (donation.transactionRef || donation.upiTxnRef || donation.referenceNote) {
         const reference = document.createElement("p");
         reference.className = "helper";
