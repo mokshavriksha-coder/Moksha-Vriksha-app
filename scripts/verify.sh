@@ -5,20 +5,16 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 MODE="${1:-all}"
-if [[ "$MODE" != "all" && "$MODE" != "--pwa-only" ]]; then
-  echo "Usage: bash scripts/verify.sh [--pwa-only]" >&2
+if [[ "$MODE" != "all" && "$MODE" != "--android-only" && "$MODE" != "--pwa-only" ]]; then
+  echo "Usage: bash scripts/verify.sh [--android-only|--pwa-only]" >&2
   exit 2
 fi
 
 echo "== Moksha Vriksha: verification pipeline =="
 echo "Checks only: no source edits, commits, merges, deployments, or payment/admin actions."
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "ERROR: Node.js is required for PWA smoke tests." >&2
-  exit 1
-fi
-
 run_pwa_checks() {
+  command -v node >/dev/null 2>&1 || { echo "ERROR: Node.js is required for PWA smoke tests." >&2; exit 1; }
   echo
   echo "== PWA smoke tests =="
   node --test web/tests/pwa-smoke.test.js
@@ -34,26 +30,25 @@ run_pwa_checks() {
   grep -q 'manifest.webmanifest' web/index.html
 }
 
-if [[ "$MODE" == "--pwa-only" ]]; then
-  run_pwa_checks
+run_android_checks() {
   echo
-  echo "PASS: PWA checks completed. Android checks were intentionally skipped."
-  exit 0
-fi
+  echo "== Android unit tests and debug build =="
+  if [[ -x ./gradlew ]]; then
+    ./gradlew --no-daemon testDebugUnitTest assembleDebug
+  elif command -v gradle >/dev/null 2>&1; then
+    echo "Gradle wrapper is not present; using the installed Gradle distribution."
+    gradle --no-daemon testDebugUnitTest assembleDebug
+  else
+    echo "ERROR: Neither executable ./gradlew nor an installed gradle command is available." >&2
+    exit 1
+  fi
+}
 
-if [[ ! -x ./gradlew ]]; then
-  echo "ERROR: ./gradlew is missing or not executable." >&2
-  echo "Run 'bash scripts/verify.sh --pwa-only' for PWA checks only." >&2
-  echo "Android verification requires the Gradle wrapper scripts and wrapper JAR." >&2
-  exit 1
-fi
+case "$MODE" in
+  --android-only) run_android_checks ;;
+  --pwa-only) run_pwa_checks ;;
+  all) run_android_checks; run_pwa_checks ;;
+esac
 
 echo
-echo "== Android unit tests and debug build =="
-./gradlew --no-daemon testDebugUnitTest assembleDebug
-
-run_pwa_checks
-
-echo
-echo "PASS: all configured local checks completed."
-echo "Next: review the diff and inspect any GitHub Actions failures. This script does not auto-correct source."
+echo "PASS: requested verification checks completed."
