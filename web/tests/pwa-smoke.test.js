@@ -242,3 +242,14 @@ test("PWA theme uses defined admin border colour and accessible interactive focu
   assert.match(css, /input:focus-visible, a:focus-visible/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
+
+
+test("donation history ignores stale snapshots and errors after account changes", () => {
+  const script = read("app.js");
+  assert.match(script, /let donationHistoryRequest = 0/);
+  assert.match(script, /function loadDonationHistory\(user\) \{\s*const requestId = \+\+donationHistoryRequest/);
+  assert.match(script, /onSnapshot\(donationsQuery, \(snapshot\) => \{\s*if \(requestId !== donationHistoryRequest\) return/);
+  assert.match(script, /\}, \(error\) => \{\s*if \(requestId !== donationHistoryRequest\) return;\s*console\.error\("Could not read this user's donation history:/);
+  assert.match(script, /if \(!signedIn\) donationHistoryRequest \+= 1/);
+  assert.match(script, /donationHistoryRequest \+= 1;[\s\S]*?adminReviewRequest \+= 1;/);
+});
