@@ -313,6 +313,6 @@ test("hostel progress and active material requirements are published-only and ma
 });
 test("events and blessings section markup contains real line breaks, not escaped slash-n text", () => {
   const html = read("index.html");
-  assert.doesNotMatch(html, /\\\\n\s*</);
+  assert.equal(html.includes("\\n"), false);
   assert.match(html, /<section id="events"[\s\S]*?<section id="blessings"/);
 });
