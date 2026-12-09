@@ -112,7 +112,16 @@ function setLanguage(nextLanguage) {
   languageToggle.textContent = language === "kn" ? "English" : "ಕನ್ನಡ";
   languageToggle.setAttribute("aria-label", language === "kn" ? "Switch language to English" : "ಭಾಷೆಯನ್ನು ಕನ್ನಡಕ್ಕೆ ಬದಲಿಸಿ");
   installMessage.textContent = "";
-  if (auth.currentUser) { loadDonationHistory(auth.currentUser); loadTrustDetails(); }
+  if (auth.currentUser) {
+    loadDonationHistory(auth.currentUser);
+    loadAdminReview(auth.currentUser);
+    loadTrustDetails();
+    authStatus.textContent = messages[language].signedIn(
+      auth.currentUser.displayName || auth.currentUser.email || "Google account",
+    );
+  } else {
+    authStatus.textContent = messages[language].signedOut;
+  }
 }
 
 languageToggle?.addEventListener("click", () => setLanguage(language === "kn" ? "en" : "kn"));
