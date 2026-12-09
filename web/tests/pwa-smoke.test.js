@@ -109,6 +109,17 @@ test("PWA uses the registered Moksha Vriksha Firebase web app and Google sign-in
   assert.match(html, /id="sign-out"/);
 });
 
+test("redirect-result error handling runs only after localized authentication messages are initialized", () => {
+  const script = read("app.js");
+  const messagesDeclaration = script.indexOf("const messages = {");
+  const redirectResultHandler = script.indexOf("getRedirectResult(auth).catch");
+  assert.ok(messagesDeclaration >= 0, "Localized messages must be declared");
+  assert.ok(redirectResultHandler > messagesDeclaration, "Redirect handler must run after messages initialization");
+  const redirectHandler = script.slice(redirectResultHandler, script.indexOf("function setLanguage", redirectResultHandler));
+  assert.match(redirectHandler, /if \(!auth\.currentUser && authStatus\)/);
+  assert.match(redirectHandler, /messages\[language\]\.signInError/);
+});
+
 test("signed-in PWA reads only the current user's donation subcollection and never creates or verifies payments", () => {
   const script = read("app.js");
   const html = read("index.html");
