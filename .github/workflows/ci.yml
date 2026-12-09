@@ -30,12 +30,12 @@ jobs:
           gradle-version: "9.3.1"
       - name: Create ephemeral debug signing key
         run: |
-          keytool -genkeypair -v \\
-            -keystore debug.keystore \\
-            -storepass android \\
-            -alias androiddebugkey \\
-            -keypass android \\
-            -dname "CN=Android Debug,O=Android,C=US" \\
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
             -keyalg RSA -keysize 2048 -validity 10000
       - name: Run shared Android verification pipeline
         run: bash scripts/verify.sh --android-only
@@ -67,12 +67,12 @@ jobs:
           gradle-version: "9.3.1"
       - name: Create ephemeral debug signing key
         run: |
-          keytool -genkeypair -v \\
-            -keystore debug.keystore \\
-            -storepass android \\
-            -alias androiddebugkey \\
-            -keypass android \\
-            -dname "CN=Android Debug,O=Android,C=US" \\
+          keytool -genkeypair -v \
+            -keystore debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
             -keyalg RSA -keysize 2048 -validity 10000
       - name: Run instrumentation tests on Android 15 emulator
         uses: reactivecircus/android-emulator-runner@v2
