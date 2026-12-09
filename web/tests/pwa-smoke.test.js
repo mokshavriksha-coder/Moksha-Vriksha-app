@@ -302,6 +302,16 @@ test("signed-in PWA displays only published events and blessings with safe audio
 });
 
 
+test("material offer history is owner-scoped and owners can cancel only submitted offers", () => {
+  const script = read("app.js");
+  const html = read("index.html");
+  assert.match(script, /collection\(db, "material_pledges"\), where\("userId", "==", user\.uid\)/);
+  assert.match(script, /updateDoc\(doc\(db, "material_pledges", offer\.id\), \{/);
+  assert.match(script, /if \(offer\.enquiryStatus === "submitted"\)/);
+  assert.match(script, /requestId !== hostelMaterialsRequest/);
+  assert.match(html, /id="my-material-offers-list"/);
+});
+
 test("hostel progress and active material requirements are published-only and material offers follow pledge rules", () => {
   const script = read("app.js");
   const html = read("index.html");
