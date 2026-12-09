@@ -1,5 +1,6 @@
-const CACHE_NAME = "moksha-vriksha-pwa-v9";
+const CACHE_NAME = "moksha-vriksha-pwa-v10";
 const APP_SHELL = ["/", "/index.html", "/styles.css", "/app.js", "/firebase-config.js", "/manifest.webmanifest", "/icon.svg"];
+const CACHEABLE_ASSETS = new Set(APP_SHELL.filter((asset) => asset !== "/"));
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -39,6 +40,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Prefer current deployed assets; keep a cached copy for offline use.
-  event.respondWith(networkFirst(event.request, event.request));
+  // Only cache the known static app assets. Future API or dynamic GET routes
+  // must remain network-only rather than becoming stale offline data.
+  if (!requestUrl.search && CACHEABLE_ASSETS.has(requestUrl.pathname)) {
+    event.respondWith(networkFirst(event.request, event.request));
+  }
 });
