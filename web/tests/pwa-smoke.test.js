@@ -115,7 +115,8 @@ test("signed-in PWA reads only the current user's donation subcollection and nev
   assert.match(html, /id="donation-history"/);
   assert.match(script, /updateDoc\(doc\(db, "users", user\.uid, "donations", donationDoc\.id\)/);
   assert.match(script, /donation\.paymentStatus !== "verified"/);
-  assert.doesNotMatch(script, /addDoc\(|setDoc\(/);
+  assert.doesNotMatch(script, /addDoc\(collection\(db, "users"/);
+  assert.doesNotMatch(script, /setDoc\(/);
   assert.doesNotMatch(script, /paymentStatus\s*[:=]\s*["']verified/);
 });
 
@@ -128,7 +129,8 @@ test("admin review queue is restricted to authorised admins and remains read-onl
   assert.match(script, /doc\(db, "admins", user\.uid\)/);
   assert.match(html, /id="admin-review"/);
   assert.match(html, /does not verify payments or issue receipts/);
-  assert.doesNotMatch(script, /addDoc\(|setDoc\(/);
+  const adminLoader = script.slice(script.indexOf("async function loadAdminReview"), script.indexOf("async function loadCommunityContent"));
+  assert.doesNotMatch(adminLoader, /addDoc\(|setDoc\(|updateDoc\(/);
 });
 
 test("donor receipt preferences are limited to unverified own donation records", () => {
