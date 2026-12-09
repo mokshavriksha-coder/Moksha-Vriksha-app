@@ -1,49 +1,72 @@
-# PWA
+# Moksha Vriksha PWA
 
-This is a static installable/offline-capable shell. Serve it over HTTPS in production or localhost for development; service workers do not run from `file://`.
+The PWA is a Firebase-connected web client served from the `web/` directory. Serve it over HTTPS in production or localhost for development; service workers do not run from `file://`.
 
-## Current status
-
-**Foundation stage — not production complete.**
+## Current implementation status
 
 | Area | Status |
 | --- | --- |
-| Static app shell, Kannada-first and English toggle | Implemented; source-level smoke tests pass |
-| Web app manifest and icon | Implemented; verify installability in target browsers |
-| Same-origin GET service-worker caching and offline shell fallback | Implemented; requires real-browser offline testing |
-| Automated source smoke tests | 10 tests passed in the latest reported PWA CI run |
-| Browser/device QA and accessibility verification | Not yet completed |
-| Approved trust content and verified donation details | Awaiting confirmation |
-| Live payment initiation and server-side payment verification | Not implemented; review required |
-| Donor records, receipts, admin editing, authentication/shared data | Not implemented; design and security review required |
+| Kannada-first page, English toggle, responsive shell | Implemented; visual and accessibility QA still required |
+| Web app manifest, SVG app icon, install guidance | Implemented; verify installation on target browsers/devices |
+| Service-worker app-shell caching and offline navigation fallback | Implemented; real-browser offline QA still required |
+| Firebase web app configuration and Google sign-in | Client integration implemented; verify authorised Hosting domain and live sign-in |
+| Donor history | Signed-in PWA reads the current user's donation subcollection |
+| Donor receipt preferences | Donors can set receipt opt-in, receipt-name and hide-details preferences on unverified records; Firestore rules must be deployed and tested against the same Firebase project |
+| Published trust details | Read-only display of the published `matha_config/main` fields |
+| Admin review queue | Read-only queue for authorised admins; it displays receipt preferences but cannot verify payments or issue receipts |
+| Automated checks | Node source-level smoke tests and Android build/unit tests run in GitHub Actions |
+| Real-browser/device QA | Not yet completed |
+| Live donation creation/payment initiation | Not implemented in this PWA |
+| Trusted payment verification and official receipt numbering/issuance | Not implemented; must be handled by a trusted backend/admin process |
+| Admin editing of trust settings or donation records | Not implemented in this PWA |
 
-A passing source smoke test does not establish production readiness or prove browser installability, offline behavior, or accessibility.
+## Important payment and privacy boundaries
+
+- A UPI app return, client-side status, screenshot or donor statement is not proof of payment.
+- The PWA does not create donations, mark payments verified, allocate receipt numbers or issue official receipts.
+- Receipt preferences are donor instructions, not proof of payment or a generated receipt.
+- The hide-details preference is respected in the PWA's admin queue when displaying the requested receipt name. It does not replace a reviewed privacy and receipt-handling policy.
+- Do not publish trust details until the trust has confirmed the exact wording and publication approval.
+- Firebase web configuration identifies the project; never place service-account credentials or private keys in this directory.
+- Before enabling donation writes, review deployed Firestore rules, privacy notices, consent, retention, admin access, payment reconciliation and operational ownership.
 
 ## Local preview
 
 From the repository root:
-`python3 -m http.server 8080 --directory web`
 
-Then open `http://localhost:8080`.
+```sh
+python3 -m http.server 8080 --directory web
+```
 
-## Checks
+Then open `http://localhost:8080`. Firebase authentication and Firestore require network access and the configured Firebase project.
 
-Run `node --test web/tests/pwa-smoke.test.js`, or from the repository root run `bash scripts/verify.sh --pwa-only`.
+## Automated checks
 
-## Manual release-readiness checks
+```sh
+node --test web/tests/pwa-smoke.test.js
+```
 
-Run these checks in a browser after serving the PWA over HTTPS (or localhost):
+Or from the repository root:
 
-1. Open the page in a fresh browser profile and confirm the initial language is Kannada.
-2. Switch to English and back to Kannada; verify the page language and all visible bilingual content change together.
-3. Use the browser's install option when available; confirm the installed app opens to the same page.
-4. Load the page once online, then use the browser's offline mode and reload. Confirm the cached shell appears and no blank page is shown.
-5. Restore connectivity and reload; confirm the page recovers normally.
-6. Inspect the browser console for service-worker registration, asset, or accessibility errors.
-7. Test keyboard-only navigation and a narrow mobile viewport; confirm controls remain reachable and text does not overflow.
+```sh
+bash scripts/verify.sh --pwa-only
+```
 
-These are manual checks, not automated browser coverage. The current smoke tests validate source structure and selected safeguards; they do not prove browser installability, offline behavior, or accessibility in real browsers.
+These are source-level checks. They do not prove live Firebase authorization, installability, offline behavior, accessibility or payment correctness.
 
-## Before enabling live features
+## Manual release-readiness checklist
 
-Keep donation flows, donor records, receipt generation, admin editing, authentication, and Firebase rules disabled until the data model, authorization boundaries, privacy notices, payment verification path, and operational ownership have been reviewed and approved. A client-side UPI return or success screen must not be treated as verified payment evidence.
+Run over HTTPS (or localhost where supported) in a fresh browser profile and on representative Android/mobile and desktop browsers:
+
+1. Confirm the initial language is Kannada; switch to English and back and verify all visible content updates.
+2. Sign in and sign out with the intended Google account; verify the authorised domain and popup behavior.
+3. Confirm a normal donor sees only their own donation history and can update receipt preferences only while a donation is unverified.
+4. Confirm an unauthorised account cannot access the admin review queue; confirm the approved admin account can read it.
+5. Confirm the admin queue does not show a receipt name when the donor selected hide-details.
+6. Confirm trust information appears only when `trustDetailsPublished` is true and matches the approved trust wording.
+7. Install the app where the browser offers installation; verify its icon, launch behavior and display mode.
+8. Load once online, switch the browser offline and reload; confirm the cached shell appears. Restore connectivity and confirm recovery.
+9. Test keyboard-only navigation, screen-reader labels, narrow mobile viewports and browser-console errors.
+10. Test Firestore rules against the actual deployed Firebase project before relying on any account or data behavior.
+
+A passing CI run does not replace these live checks. Do not describe the PWA as production-ready until they are completed and the payment/receipt workflow is separately approved and implemented.
