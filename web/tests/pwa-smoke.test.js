@@ -202,3 +202,14 @@ test("PWA admin bootstrap identity matches the Firestore admin authorization rul
   assert.match(rules, /request\.auth\.token\.email_verified == true[\s\S]*?request\.auth\.token\.email == 'mokshavriksha@gmail\.com'/);
   assert.match(rules, /exists\(\/databases\/\$\(database\)\/documents\/admins\/\$\(request\.auth\.uid\)\)/);
 });
+
+
+test("language changes refresh signed-in dynamic sections and authentication status", () => {
+  const script = read("app.js");
+  const languageFunction = script.slice(script.indexOf("function setLanguage"), script.indexOf("languageToggle?.addEventListener"));
+  assert.match(languageFunction, /loadDonationHistory\(auth\.currentUser\)/);
+  assert.match(languageFunction, /loadAdminReview\(auth\.currentUser\)/);
+  assert.match(languageFunction, /loadTrustDetails\(\)/);
+  assert.match(languageFunction, /messages\[language\]\.signedIn/);
+  assert.match(languageFunction, /messages\[language\]\.signedOut/);
+});
