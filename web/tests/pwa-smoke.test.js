@@ -310,6 +310,13 @@ test("material offer history is owner-scoped and owners can cancel only submitte
   assert.match(script, /if \(offer\.enquiryStatus === "submitted"\)/);
   assert.match(script, /requestId !== hostelMaterialsRequest/);
   assert.match(html, /id="my-material-offers-list"/);
+  const rules = fs.readFileSync(path.resolve(root, "..", "firestore.rules"), "utf8");
+  const pledgeRules = rules.slice(rules.indexOf("match /material_pledges"), rules.indexOf("// --- 7. HOSTEL PROGRESS UPDATES"));
+  assert.match(pledgeRules, /isOwner\(existing\(\)\.userId\)/);
+  assert.match(pledgeRules, /existing\(\)\.enquiryStatus == 'submitted'/);
+  assert.match(pledgeRules, /incoming\(\)\.enquiryStatus == 'cancelled'/);
+  assert.match(pledgeRules, /hasOnly\(\['enquiryStatus', 'updatedAt'\]\)/);
+  assert.match(pledgeRules, /isAdmin\(\)[\s\S]*?incoming\(\)\.enquiryStatus != 'confirmed_received'/);
 });
 
 test("hostel progress and active material requirements are published-only and material offers follow pledge rules", () => {
