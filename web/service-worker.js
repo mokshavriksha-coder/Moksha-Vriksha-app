@@ -1,4 +1,4 @@
-const CACHE_NAME = "moksha-vriksha-pwa-v7";
+const CACHE_NAME = "moksha-vriksha-pwa-v8";
 const APP_SHELL = ["/", "/index.html", "/styles.css", "/app.js", "/firebase-config.js", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -14,6 +14,7 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const requestUrl = new URL(event.request.url);
   if (event.request.method !== "GET" || requestUrl.origin !== self.location.origin) return;
+
   if (event.request.mode === "navigate") {
     event.respondWith(fetch(event.request).then((response) => {
       if (response.ok) event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put("/index.html", response.clone())));
@@ -21,5 +22,12 @@ self.addEventListener("fetch", (event) => {
     }).catch(() => caches.match("/index.html")));
     return;
   }
-  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request)));
+
+  // Prefer current deployed assets; retain the cached copy as the offline fallback.
+  event.respondWith(fetch(event.request).then((response) => {
+    if (response.ok) {
+      event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(event.request, response.clone())));
+    }
+    return response;
+  }).catch(() => caches.match(event.request)));
 });
