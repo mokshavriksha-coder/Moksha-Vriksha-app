@@ -12,7 +12,7 @@ The PWA is a Firebase-connected web client served from the `web/` directory. Ser
 | Firebase web app configuration and Google sign-in | Client integration implemented; verify authorised Hosting domain and live sign-in |
 | Donor history | Signed-in PWA reads the current user's donation subcollection |
 | Donor receipt preferences | Donors can set receipt opt-in, receipt-name and hide-details preferences on unverified records; Firestore rules must be deployed and tested against the same Firebase project |
-| Published trust details | Read-only display of the published `matha_config/main` fields |
+| Published trust details | Read-only display of the published `matha_config/main` fields |\n| Events and Guruji blessings | Published event announcements and blessing audio are displayed to signed-in users |\n| Hostel progress | Published hostel progress updates and available progress photos are displayed to signed-in users |\n| Material requirements and offers | Active requirements are displayed; signed-in devotees can submit a material-offer enquiry under `material_pledges` |
 | Admin review queue | Read-only queue for authorised admins; it displays receipt preferences but cannot verify payments or issue receipts |
 | Automated checks | Node source-level smoke tests and Android build/unit tests run in GitHub Actions |
 | Real-browser/device QA | Not yet completed |
@@ -23,7 +23,7 @@ The PWA is a Firebase-connected web client served from the `web/` directory. Ser
 ## Important payment and privacy boundaries
 
 - A UPI app return, client-side status, screenshot or donor statement is not proof of payment.
-- The PWA does not create donations, mark payments verified, allocate receipt numbers or issue official receipts.
+- The PWA does not create monetary donation records, mark payments verified, allocate receipt numbers or issue official receipts. Material-offer enquiries are separate from monetary donations and do not confirm that goods have been received.
 - Receipt preferences are donor instructions, not proof of payment or a generated receipt.
 - The hide-details preference is respected in the PWA's admin queue when displaying the requested receipt name. It does not replace a reviewed privacy and receipt-handling policy.
 - Do not publish trust details until the trust has confirmed the exact wording and publication approval.
