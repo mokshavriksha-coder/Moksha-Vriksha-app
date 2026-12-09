@@ -286,3 +286,15 @@ test("service worker caches only known static assets and skips query or dynamic 
   assert.ok(worker.includes("if (!requestUrl.search && CACHEABLE_ASSETS.has(requestUrl.pathname))"));
   assert.ok(worker.includes("event.respondWith(networkFirst(event.request, event.request));"));
 });
+
+
+test("signed-in PWA displays only published events and blessings with safe audio URLs", () => {
+  const script = read("app.js");
+  const html = read("index.html");
+  assert.match(script, /collection\(db, "events"\), where\("published", "==", true\)/);
+  assert.match(script, /collection\(db, "blessings"\), where\("published", "==", true\)/);
+  assert.match(script, /audioUrl\.protocol === "https:"/);
+  assert.match(script, /requestId !== communityContentRequest/);
+  assert.match(html, /id="events-list"/);
+  assert.match(html, /id="blessings-list"/);
+});
