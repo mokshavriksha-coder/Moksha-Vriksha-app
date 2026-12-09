@@ -24,6 +24,15 @@
       <p class="lead" data-kn="ಮೋಕ್ಷ ವೃಕ್ಷದ ಸೇವಾ ಮಾಹಿತಿ ಮತ್ತು ಸ್ವಯಂಪ್ರೇರಿತ ಕೊಡುಗೆಗಳು." data-en="Moksha Vriksha seva information and voluntary contributions.">ಮೋಕ್ಷ ವೃಕ್ಷದ ಸೇವಾ ಮಾಹಿತಿ ಮತ್ತು ಸ್ವಯಂಪ್ರೇರಿತ ಕೊಡುಗೆಗಳು.</p>
       <div class="notice" role="status" data-kn="ಈ ಪ್ರಗತಿಪರ ವೆಬ್ ಆಪ್‌ನ ಮೂಲ ರೂಪ ಸಿದ್ಧವಾಗಿದೆ. ಪ್ರಕಟಿತ ವಿಷಯ ಮತ್ತು ಪರಿಶೀಲಿತ ಟ್ರಸ್ಟ್/ಪಾವತಿ ವಿವರಗಳನ್ನು ಸೇರಿಸಬೇಕಿದೆ." data-en="This PWA foundation is ready for approved content and verified trust/payment details.">ಈ ಪ್ರಗತಿಪರ ವೆಬ್ ಆಪ್‌ನ ಮೂಲ ರೂಪ ಸಿದ್ಧವಾಗಿದೆ. ಪ್ರಕಟಿತ ವಿಷಯ ಮತ್ತು ಪರಿಶೀಲಿತ ಟ್ರಸ್ಟ್/ಪಾವತಿ ವಿವರಗಳನ್ನು ಸೇರಿಸಬೇಕಿದೆ.</div>
     </section>
+    <section class="auth-panel" aria-labelledby="account-title">
+      <h2 id="account-title" data-kn="ನಿಮ್ಮ ಖಾತೆ" data-en="Your account">ನಿಮ್ಮ ಖಾತೆ</h2>
+      <p data-kn="ನಿಮ್ಮ ಸೇವಾ ದಾಖಲೆಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಪ್ರವೇಶಿಸಲು Google ಖಾತೆಯಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ." data-en="Sign in with Google to access your seva records securely.">ನಿಮ್ಮ ಸೇವಾ ದಾಖಲೆಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿ ಪ್ರವೇಶಿಸಲು Google ಖಾತೆಯಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ.</p>
+      <div class="auth-actions">
+        <button id="sign-in" type="button" data-kn="Google ಮೂಲಕ ಸೈನ್ ಇನ್" data-en="Sign in with Google">Google ಮೂಲಕ ಸೈನ್ ಇನ್</button>
+        <button id="sign-out" type="button" class="secondary-button" hidden data-kn="ಸೈನ್ ಔಟ್" data-en="Sign out">ಸೈನ್ ಔಟ್</button>
+      </div>
+      <p id="auth-status" class="helper" role="status" aria-live="polite" data-kn="ಸೈನ್ ಇನ್ ಆಗಿಲ್ಲ." data-en="You are not signed in.">ಸೈನ್ ಇನ್ ಆಗಿಲ್ಲ.</p>
+    </section>
     <section class="install-panel">
       <h2 data-kn="ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಸ್ಥಾಪಿಸಿ" data-en="Install on your device">ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಸ್ಥಾಪಿಸಿ</h2>
       <p data-kn="ಬ್ರೌಸರ್ ಮೆನುವಿನಿಂದ ಈ ವೆಬ್‌ಸೈಟ್ ಅನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಬಹುದು." data-en="You can add this website to your home screen from your browser menu.">ಬ್ರೌಸರ್ ಮೆನುವಿನಿಂದ ಈ ವೆಬ್‌ಸೈಟ್ ಅನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಬಹುದು.</p>
@@ -32,6 +41,6 @@
     </section>
   </main>
   <footer data-kn="© ಮೋಕ್ಷ ವೃಕ್ಷ" data-en="© Moksha Vriksha">© ಮೋಕ್ಷ ವೃಕ್ಷ</footer>
-  <script src="/app.js" defer></script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>
