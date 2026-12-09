@@ -110,7 +110,7 @@ function setLanguage(nextLanguage) {
   languageToggle.textContent = language === "kn" ? "English" : "ಕನ್ನಡ";
   languageToggle.setAttribute("aria-label", language === "kn" ? "Switch language to English" : "ಭಾಷೆಯನ್ನು ಕನ್ನಡಕ್ಕೆ ಬದಲಿಸಿ");
   installMessage.textContent = "";
-  if (auth.currentUser) loadDonationHistory(auth.currentUser);
+  if (auth.currentUser) { loadDonationHistory(auth.currentUser); loadTrustDetails(); }
 }
 
 languageToggle?.addEventListener("click", () => setLanguage(language === "kn" ? "en" : "kn"));
@@ -273,7 +273,7 @@ function loadDonationHistory(user) {
       item.append(heading, status, date);
       if (donation.paymentStatus !== "verified") {
         const box = document.createElement("div"); box.className = "receipt-preferences";
-        const wantLabel = document.createElement("label"); const want = document.createElement("input"); want.type = "checkbox"; want.checked = donation.wantsReceipt !== false;
+        const wantLabel = document.createElement("label"); const want = document.createElement("input"); want.type = "checkbox"; want.checked = donation.wantsReceipt === true;
         wantLabel.append(want, document.createTextNode(" " + messages[language].receiptPreference));
         const hideLabel = document.createElement("label"); const hide = document.createElement("input"); hide.type = "checkbox"; hide.checked = donation.hideDonorDetailsOnReceipt === true;
         hideLabel.append(hide, document.createTextNode(" " + messages[language].hideDonor));
