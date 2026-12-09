@@ -350,3 +350,17 @@ test("events and blessings section markup contains real line breaks, not escaped
   assert.equal(html.includes("\\n"), false);
   assert.match(html, /<section id="events"[\s\S]*?<section id="blessings"/);
 });
+
+
+test("all static DOM IDs queried by the PWA script exist exactly once in the HTML", () => {
+  const html = read("index.html");
+  const script = read("app.js");
+  const selectorIds = [...script.matchAll(/querySelector\(\s*["']#([A-Za-z][A-Za-z0-9_-]*)["']\s*\)/g)]
+    .map((match) => match[1]);
+  const htmlIds = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+  assert.ok(selectorIds.length > 0, "Expected the PWA script to bind to HTML controls");
+  for (const id of new Set(selectorIds)) {
+    assert.equal(htmlIds.filter((htmlId) => htmlId === id).length, 1, `Expected exactly one HTML element with id="${id}"`);
+  }
+  assert.equal(new Set(htmlIds).size, htmlIds.length, "HTML must not contain duplicate IDs");
+});

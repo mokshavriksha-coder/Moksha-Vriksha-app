@@ -12,7 +12,10 @@ The PWA is a Firebase-connected web client served from the `web/` directory. Ser
 | Firebase web app configuration and Google sign-in | Client integration implemented; verify authorised Hosting domain and live sign-in |
 | Donor history | Signed-in PWA reads the current user's donation subcollection |
 | Donor receipt preferences | Donors can set receipt opt-in, receipt-name and hide-details preferences on unverified records; Firestore rules must be deployed and tested against the same Firebase project |
-| Published trust details | Read-only display of the published `matha_config/main` fields |\n| Events and Guruji blessings | Published event announcements and blessing audio are displayed to signed-in users |\n| Hostel progress | Published hostel progress updates and available progress photos are displayed to signed-in users |\n| Material requirements and offers | Active requirements are displayed; signed-in devotees can submit a material-offer enquiry under `material_pledges` |
+| Published trust details | Read-only display of the published `matha_config/main` fields |
+| Events and Guruji blessings | Published event announcements and blessing audio are displayed to signed-in users |
+| Hostel progress | Published hostel progress updates and available progress photos are displayed to signed-in users |
+| Material requirements and offers | Active requirements are displayed; signed-in devotees can submit a material-offer enquiry under `material_pledges` |
 | Admin review queue | Read-only queue for authorised admins; it displays receipt preferences but cannot verify payments or issue receipts |
 | Automated checks | Node source-level smoke tests and Android build/unit tests run in GitHub Actions |
 | Real-browser/device QA | Not yet completed |
@@ -63,6 +66,8 @@ Or from the repository root:
 ```sh
 bash scripts/verify.sh --pwa-only
 ```
+
+For Android checks (with Gradle 9.3.1 available), run `bash scripts/verify.sh --android-only`.
 
 These are source-level checks. They do not prove live Firebase authorization, installability, offline behavior, accessibility or payment correctness.
 
