@@ -24,6 +24,11 @@ main { width:min(100% - 2rem, 58rem); margin:clamp(2rem,8vw,5rem) auto; }
 h1 { font-size:clamp(2rem,7vw,3.5rem); line-height:1.2; margin:.4rem 0 1rem; }
 .lead { color:var(--muted); font-size:1.1rem; }
 .notice { margin-top:1.5rem; padding:1rem; border-radius:.8rem; background:var(--white); border:1px solid var(--border); }
+ .auth-panel { margin:1.5rem 0; padding:1.5rem; border:1px solid var(--border); border-radius:1rem; }
+.auth-actions { display:flex; flex-wrap:wrap; gap:.75rem; }
+.secondary-button { background:var(--soft); border:1px solid var(--border); }
+button:disabled { cursor:wait; opacity:.7; }
+button[hidden] { display:none; }
 .install-panel { margin:1.5rem 0; padding:1.5rem; }
 button { background:var(--primary); color:var(--ink); border:0; border-radius:.7rem; padding:.8rem 1.1rem; font:inherit; font-weight:650; cursor:pointer; }
 button:hover, button:focus-visible { background:var(--deep); }
