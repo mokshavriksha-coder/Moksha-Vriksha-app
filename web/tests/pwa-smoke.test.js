@@ -213,3 +213,21 @@ test("language changes refresh signed-in dynamic sections and authentication sta
   assert.match(languageFunction, /messages\[language\]\.signedIn/);
   assert.match(languageFunction, /messages\[language\]\.signedOut/);
 });
+
+
+test("trust-detail requests cannot render after a newer request or sign-out", () => {
+  const script = read("app.js");
+  assert.match(script, /let trustDetailsRequest = 0/);
+  assert.match(script, /const requestId = \+\+trustDetailsRequest/);
+  assert.match(script, /if \(requestId !== trustDetailsRequest\) return/);
+  assert.match(script, /trustDetailsRequest \+= 1/);
+});
+
+test("authentication observer errors clear account data and restore sign-in", () => {
+  const script = read("app.js");
+  assert.match(script, /onAuthStateChanged\(auth, \(user\) => \{[\s\S]*?\}, \(error\) => \{/);
+  assert.match(script, /authStateError:/);
+  assert.match(script, /signInButton\.disabled = false/);
+  assert.match(script, /if \(donationList\) donationList\.replaceChildren\(\)/);
+  assert.match(script, /if \(adminList\) adminList\.replaceChildren\(\)/);
+});
