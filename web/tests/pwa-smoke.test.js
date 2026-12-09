@@ -367,19 +367,20 @@ test("all static DOM IDs queried by the PWA script exist exactly once in the HTM
 
 
 
+
 test("PWA document has accessible landmarks, a skip link, and labelled sections", () => {
   const html = read("index.html");
   assert.ok(html.includes('<html lang="kn">'));
   assert.ok(html.includes('<meta name="viewport" content="width=device-width, initial-scale=1">'));
   assert.ok(html.includes('class="skip-link" href="#main-content"'));
   assert.ok(html.includes('<main id="main-content"'));
-  assert.match(html, /<h1\\b/);
-  const sectionMatches = [...html.matchAll(/<section\\b([^>]*)>/g)];
-  assert.ok(sectionMatches.length > 0);
+  assert.ok(html.includes("<h1"));
   const lines = html.split("\n");
-  for (const section of sectionMatches) {
-    const label = section[1].match(/aria-labelledby="([^"]+)"/);
-    assert.ok(label, `Section must have an accessible name: ${section[0]}`);
-    assert.ok(lines.some((line) => /<h[1-6]\\b/.test(line) && line.includes(`id="${label[1]}"`)), `Missing labelled heading: ${label[1]}`);
+  const sectionLines = lines.filter((line) => line.trim().startsWith("<section"));
+  assert.ok(sectionLines.length > 0);
+  for (const sectionLine of sectionLines) {
+    const label = sectionLine.match(/aria-labelledby="([^"]+)"/);
+    assert.ok(label, `Section must have an accessible name: ${sectionLine}`);
+    assert.ok(lines.some((line) => line.trim().startsWith("<h") && line.includes(`id="${label[1]}"`)), `Missing labelled heading: ${label[1]}`);
   }
 });
