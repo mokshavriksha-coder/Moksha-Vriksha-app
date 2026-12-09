@@ -113,7 +113,9 @@ test("signed-in PWA reads only the current user's donation subcollection and nev
   assert.match(script, /donation\.paymentStatus === "verified" && donation\.receiptNumber/);
   assert.match(script, /stopDonationListener\(\)/);
   assert.match(html, /id="donation-history"/);
-  assert.doesNotMatch(script, /addDoc\(|setDoc\(|updateDoc\(/);
+  assert.match(script, /updateDoc\(doc\(db, "users", user\.uid, "donations", donationDoc\.id\)/);
+  assert.match(script, /donation\.paymentStatus !== "verified"/);
+  assert.doesNotMatch(script, /addDoc\(|setDoc\(/);
   assert.doesNotMatch(script, /paymentStatus\s*[:=]\s*["']verified/);
 });
 
@@ -126,5 +128,24 @@ test("admin review queue is restricted to authorised admins and remains read-onl
   assert.match(script, /doc\(db, "admins", user\.uid\)/);
   assert.match(html, /id="admin-review"/);
   assert.match(html, /does not verify payments or issue receipts/);
-  assert.doesNotMatch(script, /updateDoc\(|addDoc\(|setDoc\(/);
+  assert.doesNotMatch(script, /addDoc\(|setDoc\(/);
+});
+
+test("donor receipt preferences are limited to unverified own donation records", () => {
+  const script = read("app.js");
+  const rules = fs.readFileSync(path.resolve(root, "..", "firestore.rules"), "utf8");
+  assert.match(script, /donation\.paymentStatus !== "verified"/);
+  assert.match(script, /wantsReceipt: want\.checked/);
+  assert.match(script, /hideDonorDetailsOnReceipt: hide\.checked/);
+  assert.match(script, /receiptDonorName: name\.value\.trim\(\)/);
+  assert.match(script, /updatedAt: serverTimestamp\(\)/);
+  assert.match(rules, /existing\(\)\.paymentStatus != 'verified'/);
+});
+
+test("published trust details are read-only in the PWA", () => {
+  const script = read("app.js"); const html = read("index.html");
+  assert.match(script, /doc\(db, "matha_config", "main"\)/);
+  assert.match(script, /data\.trustDetailsPublished !== true/);
+  assert.match(html, /id="trust-details"/);
+  assert.doesNotMatch(script, /updateDoc\(doc\(db, "matha_config"/);
 });
