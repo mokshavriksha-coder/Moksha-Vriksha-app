@@ -255,13 +255,16 @@ test("donation history ignores stale snapshots and errors after account changes"
 });
 
 
-test("service worker refreshes same-origin assets from the network and falls back offline", () => {
+test("service worker refreshes same-origin assets and preserves network responses if caching fails", () => {
   const worker = read("service-worker.js");
   assert.match(worker, /moksha-vriksha-pwa-v9/);
   assert.match(worker, /Prefer current deployed assets/);
-  assert.match(worker, /fetch\(event\.request\)\.then\(\(response\) => \{/);
-  assert.match(worker, /cache\.put\(event\.request, response\.clone\(\)\)/);
-  assert.match(worker, /catch\(\(\) => caches\.match\(event\.request\)\)/);
-  assert.match(worker, /event\.request\.mode === "navigate"/);
-  assert.match(worker, /catch\(\(\) => caches\.match\("\/index\.html"\)\)/);
+  assert.match(worker, /async function networkFirst\\(request, fallbackKey\\)/);
+  assert.match(worker, /const response = await fetch\\(request\\)/);
+  assert.match(worker, /await cache\\.put\\(fallbackKey, response\\.clone\\(\\)\\)/);
+  assert.match(worker, /cache write failure must not discard a valid network response/);
+  assert.match(worker, /return \\(await caches\\.match\\(fallbackKey\\)\\) \\|\\| Response\\.error\\(\\)/);
+  assert.match(worker, /event\\.request\\.mode === "navigate"/);
+  assert.match(worker, /networkFirst\\(event\\.request, "\\/index\\.html"\\)/);
+  assert.match(worker, /networkFirst\\(event\\.request, event\\.request\\)/);
 });
