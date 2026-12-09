@@ -60,7 +60,7 @@ val Typography = Typography(
   ),
   titleSmall = TextStyle(
     fontFamily = MokshaKannadaFont,
-    fontWeight = FontWeight.Medium,
+    fontWeight = FontWeight.Bold,
     fontSize = 14.sp,
     lineHeight = 20.sp,
   ),
@@ -90,7 +90,7 @@ val Typography = Typography(
   ),
   labelMedium = TextStyle(
     fontFamily = MokshaKannadaFont,
-    fontWeight = FontWeight.Medium,
+    fontWeight = FontWeight.Bold,
     fontSize = 12.sp,
     lineHeight = 16.sp,
   ),
