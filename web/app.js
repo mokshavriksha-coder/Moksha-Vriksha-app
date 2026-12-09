@@ -43,6 +43,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 let stopDonationListener = null;
 let adminReviewRequest = 0;
+let trustDetailsRequest = 0;
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 
@@ -54,6 +55,7 @@ const messages = {
     signingOut: "ಸೈನ್ ಔಟ್ ಆಗುತ್ತಿದೆ…",
     signInError: "ಸೈನ್ ಇನ್ ಆಗಲಿಲ್ಲ. Google sign-in ಅನ್ನು Firebase Authentication ನಲ್ಲಿ ಸಕ್ರಿಯಗೊಳಿಸಿ ಮತ್ತು ಅನುಮೋದಿತ domain ಪರಿಶೀಲಿಸಿ.",
     signOutError: "ಸೈನ್ ಔಟ್ ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    authStateError: "ಖಾತೆ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಪುಟವನ್ನು ಮರುಲೋಡ್ ಮಾಡಿ.",
     donationsTitle: "ನಿಮ್ಮ ಸೇವಾ ದಾಖಲೆಗಳು",
     loadingDonations: "ದಾಖಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
     noDonations: "ಇನ್ನೂ ಸೇವಾ ದಾಖಲೆಗಳಿಲ್ಲ.",
@@ -81,6 +83,7 @@ const messages = {
     signingOut: "Signing out…",
     signInError: "Sign-in failed. Enable Google sign-in in Firebase Authentication and check the authorised domain.",
     signOutError: "Could not sign out. Please try again.",
+    authStateError: "Could not confirm your account status. Please reload the page.",
     donationsTitle: "Your seva records",
     loadingDonations: "Loading records…",
     noDonations: "No seva records yet.",
@@ -243,13 +246,16 @@ function donationStatusLabel(status) {
 }
 
 async function loadTrustDetails() {
+  const requestId = ++trustDetailsRequest;
+  const displayLanguage = language;
   if (!trustSection || !trustContent) return;
   trustSection.hidden = true; trustContent.replaceChildren();
   try {
     const snap = await getDoc(doc(db, "matha_config", "main"));
+    if (requestId !== trustDetailsRequest) return;
     if (!snap.exists()) return;
     const data = snap.data(); if (data.trustDetailsPublished !== true) return;
-    const fields = language === "kn"
+    const fields = displayLanguage === "kn"
       ? [["ಟ್ರಸ್ಟ್ ಹೆಸರು", data.trustNameKn], ["ವಿಳಾಸ", data.trustAddressKn], ["ಸಂಪರ್ಕ", data.trustContactKn], ["ರಸೀದಿ ಸೂಚನೆ", data.trustReceiptNotesKn]]
       : [["Trust name", data.trustNameEn], ["Address", data.trustAddressEn], ["Contact", data.trustContactEn], ["Receipt notes", data.trustReceiptNotesEn]];
     for (const [label, value] of fields) {
@@ -258,7 +264,9 @@ async function loadTrustDetails() {
       p.append(strong, document.createTextNode(value)); trustContent.append(p);
     }
     if (trustContent.childElementCount) trustSection.hidden = false;
-  } catch (error) { console.error("Could not load published trust details:", error); }
+  } catch (error) {
+    if (requestId === trustDetailsRequest) console.error("Could not load published trust details:", error);
+  }
 }
 
 function loadDonationHistory(user) {
@@ -342,10 +350,12 @@ onAuthStateChanged(auth, (user) => {
     loadTrustDetails();
   } else {
     adminReviewRequest += 1;
+    trustDetailsRequest += 1;
     if (adminSection) adminSection.hidden = true;
     if (adminList) adminList.replaceChildren();
     if (trustSection) trustSection.hidden = true;
     if (trustContent) trustContent.replaceChildren();
+    if (donationList) donationList.replaceChildren();
   }
   signInButton.hidden = signedIn;
   signInButton.disabled = signedIn;
@@ -353,6 +363,24 @@ onAuthStateChanged(auth, (user) => {
   authStatus.textContent = signedIn
     ? messages[language].signedIn(user.displayName || user.email || "Google account")
     : messages[language].signedOut;
+}, (error) => {
+  console.error("Firebase authentication state could not be resolved:", error);
+  if (stopDonationListener) {
+    stopDonationListener();
+    stopDonationListener = null;
+  }
+  adminReviewRequest += 1;
+  trustDetailsRequest += 1;
+  if (donationSection) donationSection.hidden = true;
+  if (donationList) donationList.replaceChildren();
+  if (adminSection) adminSection.hidden = true;
+  if (adminList) adminList.replaceChildren();
+  if (trustSection) trustSection.hidden = true;
+  if (trustContent) trustContent.replaceChildren();
+  signInButton.hidden = false;
+  signInButton.disabled = false;
+  signOutButton.hidden = true;
+  authStatus.textContent = messages[language].authStateError;
 });
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
