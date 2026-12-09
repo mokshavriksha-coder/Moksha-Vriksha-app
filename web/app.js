@@ -68,14 +68,6 @@ let hostelMaterialsRequest = 0;
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 
-// Resolve the result of a redirect-based sign-in and surface provider errors.
-getRedirectResult(auth).catch((error) => {
-  console.error("Firebase Google redirect result failed:", error);
-  if (!auth.currentUser && authStatus) {
-    authStatus.textContent = messages[language].signInError;
-  }
-});
-
 const messages = {
   kn: {
     signedOut: "ಸೈನ್ ಇನ್ ಆಗಿಲ್ಲ.",
@@ -156,6 +148,14 @@ const messages = {
     savePreferences: "Save preferences", preferencesSaved: "Receipt preferences saved.", preferencesError: "Could not save preferences.", receiptPreference: "I want a receipt", hideDonor: "Hide my details on the receipt", receiptName: "Name to show on receipt (optional)", verifiedPreferences: "Payment is verified; preferences can no longer be changed.",
   },
 };
+
+// Resolve the result of a redirect-based sign-in and surface provider errors.
+getRedirectResult(auth).catch((error) => {
+  console.error("Firebase Google redirect result failed:", error);
+  if (!auth.currentUser && authStatus) {
+    authStatus.textContent = messages[language].signInError;
+  }
+});
 
 function setLanguage(nextLanguage) {
   language = nextLanguage;
