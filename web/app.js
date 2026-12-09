@@ -42,6 +42,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 let stopDonationListener = null;
+let donationHistoryRequest = 0;
 let adminReviewRequest = 0;
 let trustDetailsRequest = 0;
 const googleProvider = new GoogleAuthProvider();
@@ -270,6 +271,7 @@ async function loadTrustDetails() {
 }
 
 function loadDonationHistory(user) {
+  const requestId = ++donationHistoryRequest;
   if (stopDonationListener) stopDonationListener();
   if (!donationSection || !donationList || !donationStatus) return;
   donationSection.hidden = false;
@@ -280,6 +282,7 @@ function loadDonationHistory(user) {
     orderBy("createdAt", "desc"),
   );
   stopDonationListener = onSnapshot(donationsQuery, (snapshot) => {
+    if (requestId !== donationHistoryRequest) return;
     donationList.replaceChildren();
     if (snapshot.empty) {
       donationStatus.textContent = messages[language].noDonations;
@@ -332,6 +335,7 @@ function loadDonationHistory(user) {
       donationList.append(item);
     });
   }, (error) => {
+    if (requestId !== donationHistoryRequest) return;
     console.error("Could not read this user's donation history:", error);
     donationStatus.textContent = messages[language].donationError;
   });
@@ -339,6 +343,7 @@ function loadDonationHistory(user) {
 
 onAuthStateChanged(auth, (user) => {
   const signedIn = Boolean(user);
+  if (!signedIn) donationHistoryRequest += 1;
   if (!signedIn && stopDonationListener) {
     stopDonationListener();
     stopDonationListener = null;
@@ -365,6 +370,7 @@ onAuthStateChanged(auth, (user) => {
     : messages[language].signedOut;
 }, (error) => {
   console.error("Firebase authentication state could not be resolved:", error);
+  donationHistoryRequest += 1;
   if (stopDonationListener) {
     stopDonationListener();
     stopDonationListener = null;
