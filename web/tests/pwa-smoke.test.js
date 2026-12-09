@@ -149,3 +149,12 @@ test("published trust details are read-only in the PWA", () => {
   assert.match(html, /id="trust-details"/);
   assert.doesNotMatch(script, /updateDoc\(doc\(db, "matha_config"/);
 });
+
+
+test("admin review displays donor receipt choice without exposing a hidden receipt name", () => {
+  const script = read("app.js");
+  assert.match(script, /donation\.wantsReceipt === true/);
+  assert.match(script, /donation\.hideDonorDetailsOnReceipt === true/);
+  assert.match(script, /messages\[language\]\.donorHidden/);
+  assert.match(script, /else if \(donation\.wantsReceipt === true && donation\.receiptDonorName\)/);
+});
