@@ -101,6 +101,7 @@ test("PWA uses the registered Moksha Vriksha Firebase web app and Google sign-in
   assert.match(config, /appId: "1:143555625416:web:7b8b461b15f19624e400fd"/);
   assert.match(script, /signInWithPopup\(auth, googleProvider\)/);
   assert.match(script, /signInWithRedirect\(auth, googleProvider\)/);
+  assert.match(script, /getRedirectResult\(auth\)\.catch/);
   assert.ok(script.includes('error?.code === "auth/popup-blocked"'));
   assert.ok(script.includes('error?.code === "auth/operation-not-supported-in-this-environment"'));
   assert.match(script, /onAuthStateChanged\(auth/);
