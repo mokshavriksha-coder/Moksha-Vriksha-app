@@ -7,6 +7,7 @@ import {
   signOut,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
+  addDoc,
   collection,
   collectionGroup,
   doc,
@@ -40,6 +41,12 @@ const eventsStatus = document.querySelector("#events-status");
 const blessingsSection = document.querySelector("#blessings");
 const blessingsList = document.querySelector("#blessings-list");
 const blessingsStatus = document.querySelector("#blessings-status");
+const hostelSection = document.querySelector("#hostel-updates");
+const hostelList = document.querySelector("#hostel-updates-list");
+const hostelStatus = document.querySelector("#hostel-updates-status");
+const materialsSection = document.querySelector("#material-requirements");
+const materialsList = document.querySelector("#material-requirements-list");
+const materialsStatus = document.querySelector("#material-requirements-status");
 const trustSection = document.querySelector("#trust-details");
 const trustContent = document.querySelector("#trust-details-content");
 let language = "kn";
@@ -52,6 +59,7 @@ let donationHistoryRequest = 0;
 let adminReviewRequest = 0;
 let trustDetailsRequest = 0;
 let communityContentRequest = 0;
+let hostelMaterialsRequest = 0;
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 
@@ -83,6 +91,8 @@ const messages = {
     blessingsEmpty: "ಪ್ರಕಟಿತ ಆಡಿಯೋ ಸಂದೇಶಗಳಿಲ್ಲ.",
     blessingsError: "ಆಡಿಯೋ ಸಂದೇಶಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
     audioUnavailable: "ಈ ಸಂದೇಶಕ್ಕೆ ಆಡಿಯೋ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.",
+    hostelTitle: "ವಿದ್ಯಾರ್ಥಿ ನಿಲಯದ ಪ್ರಗತಿ", hostelLoading: "ನಿಲಯದ ಪ್ರಗತಿ ಮಾಹಿತಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…", hostelEmpty: "ಪ್ರಕಟಿತ ಪ್ರಗತಿ ಮಾಹಿತಿಯಿಲ್ಲ.", hostelError: "ನಿಲಯದ ಮಾಹಿತಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+    materialsTitle: "ಪ್ರಸ್ತುತ ಸಾಮಗ್ರಿಗಳ ಅಗತ್ಯಗಳು", materialsLoading: "ಅಗತ್ಯಗಳ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…", materialsEmpty: "ಪ್ರಸ್ತುತ ಸಕ್ರಿಯ ಸಾಮಗ್ರಿ ಅಗತ್ಯಗಳಿಲ್ಲ.", materialsError: "ಸಾಮಗ್ರಿ ಅಗತ್ಯಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.", quantityLabel: "ನೀವು ನೀಡಬಹುದಾದ ಪ್ರಮಾಣ", deliveryLabel: "ವಿತರಣಾ ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)", offerButton: "ಸಾಮಗ್ರಿ ನೀಡಲು ತಿಳಿಸಿ", offerSending: "ನಿಮ್ಮ ಮಾಹಿತಿ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…", offerSuccess: "ನಿಮ್ಮ ಸಾಮಗ್ರಿ ಕೊಡುಗೆ ಆಸಕ್ತಿಯನ್ನು ದಾಖಲಿಸಲಾಗಿದೆ. ಟ್ರಸ್ಟ್ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುವ ಮೊದಲು ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.", offerError: "ಮಾಹಿತಿಯನ್ನು ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     adminTitle: "ಟ್ರಸ್ಟ್ ಪರಿಶೀಲನೆ",
     adminLoading: "ಪರಿಶೀಲನೆ ಬಾಕಿ ಇರುವ ದಾಖಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
     adminEmpty: "ಪರಿಶೀಲನೆಗೆ ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ.",
@@ -120,6 +130,8 @@ const messages = {
     blessingsEmpty: "There are no published audio messages.",
     blessingsError: "Could not load audio messages.",
     audioUnavailable: "Audio is not available for this message yet.",
+    hostelTitle: "Hostel progress", hostelLoading: "Loading hostel progress…", hostelEmpty: "There are no published progress updates.", hostelError: "Could not load hostel updates.",
+    materialsTitle: "Current material requirements", materialsLoading: "Loading current requirements…", materialsEmpty: "There are no active material requirements.", materialsError: "Could not load material requirements.", quantityLabel: "Quantity you can offer", deliveryLabel: "Delivery note (optional)", offerButton: "Offer materials", offerSending: "Sending your offer…", offerSuccess: "Your material offer enquiry has been recorded. The trust will review it and follow up.", offerError: "Could not send your enquiry. Please try again.",
     adminTitle: "Trust review queue",
     adminLoading: "Loading donations awaiting review…",
     adminEmpty: "There are no donations awaiting review.",
@@ -144,6 +156,7 @@ function setLanguage(nextLanguage) {
   if (auth.currentUser) {
     loadDonationHistory(auth.currentUser);
     loadCommunityContent();
+    loadHostelAndMaterials();
     loadAdminReview(auth.currentUser);
     loadTrustDetails();
     authStatus.textContent = messages[language].signedIn(
@@ -351,6 +364,139 @@ async function loadCommunityContent() {
   }
 }
 
+async function loadHostelAndMaterials() {
+  const requestId = ++hostelMaterialsRequest;
+  const user = auth.currentUser;
+  if (!user || !hostelSection || !hostelList || !hostelStatus || !materialsSection || !materialsList || !materialsStatus) return;
+  hostelSection.hidden = false;
+  materialsSection.hidden = false;
+  hostelStatus.textContent = messages[language].hostelLoading;
+  materialsStatus.textContent = messages[language].materialsLoading;
+  hostelList.replaceChildren();
+  materialsList.replaceChildren();
+  try {
+    const [hostelSnapshot, materialSnapshot] = await Promise.all([
+      getDocs(query(collection(db, "hostel_updates"), where("published", "==", true))),
+      getDocs(query(collection(db, "material_requirements"), where("active", "==", true))),
+    ]);
+    if (requestId !== hostelMaterialsRequest || auth.currentUser?.uid !== user.uid) return;
+    const hostelUpdates = hostelSnapshot.docs.map((item) => item.data())
+      .sort((a, b) => String(b.dateText || "").localeCompare(String(a.dateText || "")));
+    if (!hostelUpdates.length) hostelStatus.textContent = messages[language].hostelEmpty;
+    else {
+      hostelStatus.textContent = "";
+      hostelUpdates.slice(0, 30).forEach((update) => {
+        const card = document.createElement("article");
+        card.className = "donation-record";
+        const heading = document.createElement("h3");
+        heading.textContent = language === "kn" ? (update.titleKn || update.titleEn || "") : (update.titleEn || update.titleKn || "");
+        const date = document.createElement("p");
+        date.className = "helper";
+        date.textContent = String(update.dateText || "");
+        const description = document.createElement("p");
+        description.textContent = language === "kn" ? (update.descriptionKn || update.descriptionEn || "") : (update.descriptionEn || update.descriptionKn || "");
+        card.append(heading, date, description);
+        if (typeof update.imageBase64 === "string" && update.imageBase64.length > 20 && update.imageBase64.length <= 450000 && /^[A-Za-z0-9+/]+=*$/.test(update.imageBase64)) {
+          const image = document.createElement("img");
+          image.src = `data:image/jpeg;base64,${update.imageBase64}`;
+          image.alt = heading.textContent;
+          image.loading = "lazy";
+          image.className = "hostel-update-image";
+          card.append(image);
+        }
+        hostelList.append(card);
+      });
+    }
+    const requirements = materialSnapshot.docs.map((item) => ({ id: item.id, ...item.data() }))
+      .filter((item) => item.active === true && !["fulfilled", "inactive"].includes(item.requirementStatus))
+      .sort((a, b) => String(a.category || "").localeCompare(String(b.category || "")));
+    if (!requirements.length) materialsStatus.textContent = messages[language].materialsEmpty;
+    else {
+      materialsStatus.textContent = "";
+      requirements.slice(0, 50).forEach((requirement) => {
+        const card = document.createElement("article");
+        card.className = "donation-record";
+        const heading = document.createElement("h3");
+        heading.textContent = language === "kn" ? (requirement.nameKn || requirement.nameEn || "") : (requirement.nameEn || requirement.nameKn || "");
+        const category = document.createElement("p");
+        category.className = "helper";
+        category.textContent = String(requirement.category || "");
+        const description = document.createElement("p");
+        description.textContent = language === "kn" ? (requirement.descriptionKn || requirement.descriptionEn || "") : (requirement.descriptionEn || requirement.descriptionKn || "");
+        const quantity = document.createElement("p");
+        quantity.className = "helper";
+        quantity.textContent = [requirement.quantityRequired, requirement.quantityReceived].filter(Boolean).join(" · ");
+        const instructions = document.createElement("p");
+        instructions.className = "helper";
+        instructions.textContent = language === "kn" ? (requirement.deliveryInstructionsKn || "") : (requirement.deliveryInstructionsEn || "");
+        const form = document.createElement("form");
+        form.className = "material-offer-form";
+        const quantityLabel = document.createElement("label");
+        quantityLabel.textContent = messages[language].quantityLabel;
+        const quantityInput = document.createElement("input");
+        quantityInput.type = "text";
+        quantityInput.maxLength = 150;
+        quantityInput.required = true;
+        quantityInput.autocomplete = "off";
+        quantityLabel.append(quantityInput);
+        const noteLabel = document.createElement("label");
+        noteLabel.textContent = messages[language].deliveryLabel;
+        const noteInput = document.createElement("textarea");
+        noteInput.maxLength = 500;
+        noteInput.rows = 2;
+        noteLabel.append(noteInput);
+        const submit = document.createElement("button");
+        submit.type = "submit";
+        submit.textContent = messages[language].offerButton;
+        const status = document.createElement("p");
+        status.className = "helper";
+        status.setAttribute("role", "status");
+        form.append(quantityLabel, noteLabel, submit, status);
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const currentUser = auth.currentUser;
+          const offered = quantityInput.value.trim();
+          if (!currentUser || currentUser.uid !== user.uid || requestId !== hostelMaterialsRequest || !offered) return;
+          submit.disabled = true;
+          status.textContent = messages[language].offerSending;
+          try {
+            await addDoc(collection(db, "material_pledges"), {
+              userId: currentUser.uid,
+              donorDisplayName: (currentUser.displayName || "Devotee").slice(0, 100),
+              requirementId: requirement.id,
+              requirementNameKn: String(requirement.nameKn || "").slice(0, 200),
+              requirementNameEn: String(requirement.nameEn || "").slice(0, 200),
+              category: String(requirement.category || "").slice(0, 100),
+              quantityOffered: offered.slice(0, 150),
+              deliveryNotes: noteInput.value.trim().slice(0, 500),
+              enquiryStatus: "submitted",
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            });
+            if (requestId !== hostelMaterialsRequest || auth.currentUser?.uid !== user.uid) return;
+            status.textContent = messages[language].offerSuccess;
+            form.reset();
+          } catch (error) {
+            console.error("Could not submit material enquiry:", error);
+            if (requestId === hostelMaterialsRequest && auth.currentUser?.uid === user.uid) status.textContent = messages[language].offerError;
+          } finally {
+            if (requestId === hostelMaterialsRequest && auth.currentUser?.uid === user.uid) submit.disabled = false;
+          }
+        });
+        card.append(heading, category, description, quantity);
+        if (instructions.textContent) card.append(instructions);
+        card.append(form);
+        materialsList.append(card);
+      });
+    }
+  } catch (error) {
+    if (requestId !== hostelMaterialsRequest) return;
+    console.error("Could not load hostel updates or material requirements:", error);
+    hostelStatus.textContent = messages[language].hostelError;
+    materialsStatus.textContent = messages[language].materialsError;
+  }
+}
+
 function donationStatusLabel(status) {
   const labels = {
     verified: messages[language].verified,
@@ -476,16 +622,22 @@ onAuthStateChanged(auth, (user) => {
   if (signedIn) {
     loadDonationHistory(user);
     loadCommunityContent();
+    loadHostelAndMaterials();
     loadAdminReview(user);
     loadTrustDetails();
   } else {
     adminReviewRequest += 1;
     communityContentRequest += 1;
+    hostelMaterialsRequest += 1;
     trustDetailsRequest += 1;
     if (eventsSection) eventsSection.hidden = true;
     if (eventsList) eventsList.replaceChildren();
     if (blessingsSection) blessingsSection.hidden = true;
     if (blessingsList) blessingsList.replaceChildren();
+    if (hostelSection) hostelSection.hidden = true;
+    if (hostelList) hostelList.replaceChildren();
+    if (materialsSection) materialsSection.hidden = true;
+    if (materialsList) materialsList.replaceChildren();
     if (adminSection) adminSection.hidden = true;
     if (adminList) adminList.replaceChildren();
     if (trustSection) trustSection.hidden = true;
@@ -507,11 +659,16 @@ onAuthStateChanged(auth, (user) => {
   }
   adminReviewRequest += 1;
   communityContentRequest += 1;
+  hostelMaterialsRequest += 1;
   trustDetailsRequest += 1;
   if (eventsSection) eventsSection.hidden = true;
   if (eventsList) eventsList.replaceChildren();
   if (blessingsSection) blessingsSection.hidden = true;
   if (blessingsList) blessingsList.replaceChildren();
+  if (hostelSection) hostelSection.hidden = true;
+  if (hostelList) hostelList.replaceChildren();
+  if (materialsSection) materialsSection.hidden = true;
+  if (materialsList) materialsList.replaceChildren();
   if (donationSection) donationSection.hidden = true;
   if (donationList) donationList.replaceChildren();
   if (adminSection) adminSection.hidden = true;
