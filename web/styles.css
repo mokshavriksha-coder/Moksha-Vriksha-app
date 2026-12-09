@@ -46,3 +46,9 @@ footer { padding:1.5rem; text-align:center; color:var(--muted); border-top:1px s
 .donation-record-status { font-weight:700; color:var(--deep); }
 
 #admin-review { border-color: var(--brand); }
+
+.receipt-preferences { display:grid; gap:.65rem; margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border); }
+.receipt-preferences label { display:flex; align-items:center; gap:.55rem; }
+.receipt-preferences input[type="checkbox"] { width:1.1rem; height:1.1rem; accent-color:var(--primary); }
+.receipt-preferences input[type="text"] { width:100%; max-width:28rem; padding:.7rem; border:1px solid var(--border); border-radius:.55rem; font:inherit; }
+.receipt-preferences button { justify-self:start; }
