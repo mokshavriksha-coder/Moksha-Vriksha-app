@@ -8,10 +8,15 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   collection,
+  collectionGroup,
+  doc,
+  getDoc,
+  getDocs,
   getFirestore,
   onSnapshot,
   orderBy,
   query,
+  where,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
@@ -24,12 +29,16 @@ const authStatus = document.querySelector("#auth-status");
 const donationSection = document.querySelector("#donation-history");
 const donationList = document.querySelector("#donation-list");
 const donationStatus = document.querySelector("#donation-status");
+const adminSection = document.querySelector("#admin-review");
+const adminStatus = document.querySelector("#admin-review-status");
+const adminList = document.querySelector("#admin-review-list");
 let language = "kn";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 let stopDonationListener = null;
+let adminReviewRequest = 0;
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 
@@ -51,6 +60,13 @@ const messages = {
     failed: "ವಿಫಲವಾಗಿದೆ",
     cancelled: "ರದ್ದುಪಡಿಸಲಾಗಿದೆ",
     receipt: "ರಸೀದಿ ಸಂಖ್ಯೆ",
+    adminTitle: "ಟ್ರಸ್ಟ್ ಪರಿಶೀಲನೆ",
+    adminLoading: "ಪರಿಶೀಲನೆ ಬಾಕಿ ಇರುವ ದಾಖಲೆಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
+    adminEmpty: "ಪರಿಶೀಲನೆಗೆ ಯಾವುದೇ ದಾಖಲೆಗಳಿಲ್ಲ.",
+    adminError: "ಪರಿಶೀಲನಾ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+    donor: "ದಾನಿ ಖಾತೆ",
+    paymentReference: "ಪಾವತಿ ಉಲ್ಲೇಖ",
+    category: "ವರ್ಗ",
   },
   en: {
     signedOut: "You are not signed in.",
@@ -69,6 +85,13 @@ const messages = {
     failed: "Failed",
     cancelled: "Cancelled",
     receipt: "Receipt number",
+    adminTitle: "Trust review queue",
+    adminLoading: "Loading donations awaiting review…",
+    adminEmpty: "There are no donations awaiting review.",
+    adminError: "Could not load the review queue.",
+    donor: "Donor account",
+    paymentReference: "Payment reference",
+    category: "Category",
   },
 };
 
@@ -116,6 +139,65 @@ signOutButton?.addEventListener("click", async () => {
     signOutButton.disabled = false;
   }
 });
+
+async function loadAdminReview(user) {
+  const requestId = ++adminReviewRequest;
+  if (!adminSection || !adminList || !adminStatus) return;
+  adminSection.hidden = true;
+  adminList.replaceChildren();
+  try {
+    const profile = await getDoc(doc(db, "admins", user.uid));
+    const isBootstrapAdmin = user.emailVerified &&
+      (user.email || "").toLowerCase() === "mokshavriksha@gmail.com";
+    if (!isBootstrapAdmin && !profile.exists()) return;
+    if (requestId !== adminReviewRequest) return;
+    adminSection.hidden = false;
+    adminStatus.textContent = messages[language].adminLoading;
+    const reviewQuery = query(
+      collectionGroup(db, "donations"),
+      where("paymentStatus", "in", ["initiated", "pending_verification", "unverified_user_reported"]),
+    );
+    const snapshot = await getDocs(reviewQuery);
+    if (requestId !== adminReviewRequest) return;
+    adminList.replaceChildren();
+    if (snapshot.empty) {
+      adminStatus.textContent = messages[language].adminEmpty;
+      return;
+    }
+    adminStatus.textContent = "";
+    snapshot.forEach((donationDoc) => {
+      const donation = donationDoc.data();
+      const record = document.createElement("article");
+      record.className = "donation-record";
+      const amount = document.createElement("h3");
+      amount.textContent = new Intl.NumberFormat(language === "kn" ? "kn-IN" : "en-IN", {
+        style: "currency", currency: "INR", maximumFractionDigits: 0,
+      }).format(Number(donation.amountInr) || 0);
+      const state = document.createElement("p");
+      state.className = "donation-record-status";
+      state.textContent = donationStatusLabel(donation.paymentStatus);
+      const donor = document.createElement("p");
+      donor.className = "helper";
+      donor.textContent = `${messages[language].donor}: ${donation.userId || donationDoc.ref.parent.parent?.id || "—"}`;
+      const category = document.createElement("p");
+      category.className = "helper";
+      category.textContent = `${messages[language].category}: ${String(donation.category || "—")}`;
+      record.append(amount, state, donor, category);
+      if (donation.transactionRef || donation.upiTxnRef || donation.referenceNote) {
+        const reference = document.createElement("p");
+        reference.className = "helper";
+        reference.textContent = `${messages[language].paymentReference}: ${[donation.transactionRef, donation.upiTxnRef, donation.referenceNote].filter(Boolean).join(" · ")}`;
+        record.append(reference);
+      }
+      adminList.append(record);
+    });
+  } catch (error) {
+    if (requestId !== adminReviewRequest) return;
+    console.error("Could not load admin donation review queue:", error);
+    adminSection.hidden = false;
+    adminStatus.textContent = messages[language].adminError;
+  }
+}
 
 function donationStatusLabel(status) {
   const labels = {
@@ -185,7 +267,14 @@ onAuthStateChanged(auth, (user) => {
     stopDonationListener = null;
   }
   if (donationSection) donationSection.hidden = !signedIn;
-  if (signedIn) loadDonationHistory(user);
+  if (signedIn) {
+    loadDonationHistory(user);
+    loadAdminReview(user);
+  } else {
+    adminReviewRequest += 1;
+    if (adminSection) adminSection.hidden = true;
+    if (adminList) adminList.replaceChildren();
+  }
   signInButton.hidden = signedIn;
   signInButton.disabled = signedIn;
   signOutButton.hidden = !signedIn;
