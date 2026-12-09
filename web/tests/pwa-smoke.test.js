@@ -116,3 +116,15 @@ test("signed-in PWA reads only the current user's donation subcollection and nev
   assert.doesNotMatch(script, /addDoc\(|setDoc\(|updateDoc\(/);
   assert.doesNotMatch(script, /paymentStatus\s*[:=]\s*["']verified/);
 });
+
+test("admin review queue is restricted to authorised admins and remains read-only", () => {
+  const script = read("app.js");
+  const html = read("index.html");
+  assert.match(script, /collectionGroup\(db, "donations"\)/);
+  assert.match(script, /where\("paymentStatus", "in", \["initiated", "pending_verification", "unverified_user_reported"\]\)/);
+  assert.match(script, /user\.emailVerified/);
+  assert.match(script, /doc\(db, "admins", user\.uid\)/);
+  assert.match(html, /id="admin-review"/);
+  assert.match(html, /does not verify payments or issue receipts/);
+  assert.doesNotMatch(script, /updateDoc\(|addDoc\(|setDoc\(/);
+});
