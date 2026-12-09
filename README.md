@@ -10,7 +10,7 @@ GitHub Actions runs three independent jobs on pushes to `main` and `feat/**`, pu
 | --- | --- | --- |
 | Android build and unit tests | Debug APK assembly and JVM unit tests | Real-device behavior, release signing, Play Store readiness, live account/device integration |
 | Firestore security rules | `firestore.test.js` against the Firebase Emulator Suite | That rules have been deployed to the production Firebase project or that live data is configured correctly |
-| PWA static validation | Node smoke tests, required asset checks and manifest validation | Live Google sign-in, Hosting deployment, installability, accessibility or real-browser offline behavior |
+| PWA static validation | Node smoke tests, JavaScript syntax, DOM selector integrity, labelled section landmarks, required assets and manifest validation | Live Google sign-in, Hosting deployment, installability, screen-reader/keyboard usability or real-browser offline behavior |
 
 The Firestore test job installs isolated, version-pinned test dependencies in the CI runner. It does not add a package manifest or change dependencies used by the Android or PWA applications.
 
@@ -27,6 +27,9 @@ gradle --no-daemon testDebugUnitTest assembleDebug
 ### PWA
 
 ```sh
+bash scripts/verify.sh --pwa-only
+
+# Or run only the Node smoke-test suite:
 node --test web/tests/pwa-smoke.test.js
 ```
 
