@@ -104,3 +104,15 @@ test("PWA uses the registered Moksha Vriksha Firebase web app and Google sign-in
   assert.match(html, /id="sign-in"/);
   assert.match(html, /id="sign-out"/);
 });
+
+test("signed-in PWA reads only the current user's donation subcollection and never creates or verifies payments", () => {
+  const script = read("app.js");
+  const html = read("index.html");
+  assert.match(script, /collection\(db, "users", user\.uid, "donations"\)/);
+  assert.match(script, /onSnapshot\(donationsQuery/);
+  assert.match(script, /donation\.paymentStatus === "verified" && donation\.receiptNumber/);
+  assert.match(script, /stopDonationListener\(\)/);
+  assert.match(html, /id="donation-history"/);
+  assert.doesNotMatch(script, /addDoc\(|setDoc\(|updateDoc\(/);
+  assert.doesNotMatch(script, /paymentStatus\s*[:=]\s*["']verified/);
+});
