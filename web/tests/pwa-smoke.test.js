@@ -298,3 +298,21 @@ test("signed-in PWA displays only published events and blessings with safe audio
   assert.match(html, /id="events-list"/);
   assert.match(html, /id="blessings-list"/);
 });
+
+
+test("hostel progress and active material requirements are published-only and material offers follow pledge rules", () => {
+  const script = read("app.js");
+  const html = read("index.html");
+  assert.match(script, /collection\(db, "hostel_updates"\), where\("published", "==", true\)/);
+  assert.match(script, /collection\(db, "material_requirements"\), where\("active", "==", true\)/);
+  assert.match(script, /collection\(db, "material_pledges"\)/);
+  assert.match(script, /enquiryStatus: "submitted"/);
+  assert.match(script, /requestId !== hostelMaterialsRequest/);
+  assert.match(html, /id="hostel-updates-list"/);
+  assert.match(html, /id="material-requirements-list"/);
+});
+test("events and blessings section markup contains real line breaks, not escaped slash-n text", () => {
+  const html = read("index.html");
+  assert.doesNotMatch(html, /\\\\n\s*</);
+  assert.match(html, /<section id="events"[\s\S]*?<section id="blessings"/);
+});
