@@ -30,6 +30,18 @@ The PWA is a Firebase-connected web client served from the `web/` directory. Ser
 - Firebase web configuration identifies the project; never place service-account credentials or private keys in this directory.
 - Before enabling donation writes, review deployed Firestore rules, privacy notices, consent, retention, admin access, payment reconciliation and operational ownership.
 
+## Firebase Hosting configuration
+
+The repository's `firebase.json` serves the static PWA from `web/` and sets revalidation headers for the HTML, JavaScript, stylesheet, manifest and service-worker script. The `.firebaserc` default project is the Firebase project registered for this PWA.
+
+After reviewing the Firebase project, Hosting configuration and approved content, a maintainer can deploy only Hosting from the repository root:
+
+```sh
+firebase deploy --only hosting --project gen-lang-client-0934581569
+```
+
+This command has **not** been run. No site has been published by this change. Before the first live sign-in test, add the actual Hosting domain shown by Firebase to Firebase Authentication's authorised domains. If a custom domain is configured later, add that exact domain too. Do not guess a Hosting URL or domain in advance.
+
 ## Local preview
 
 From the repository root:
