@@ -31,7 +31,8 @@ button:disabled { cursor:wait; opacity:.7; }
 button[hidden] { display:none; }
 .install-panel { margin:1.5rem 0; padding:1.5rem; }
 button { background:var(--primary); color:var(--ink); border:0; border-radius:.7rem; padding:.8rem 1.1rem; font:inherit; font-weight:650; cursor:pointer; }
-button:hover, button:focus-visible { background:var(--deep); }
+button:hover { background:var(--deep); color:var(--white); }
+button:focus-visible { background:var(--deep); color:var(--white); }
 button:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
 .language-toggle { padding:.55rem .8rem; white-space:nowrap; }
 .helper { color:var(--muted); }
@@ -45,10 +46,27 @@ footer { padding:1.5rem; text-align:center; color:var(--muted); border-top:1px s
 .donation-record p { margin:.3rem 0; }
 .donation-record-status { font-weight:700; color:var(--deep); }
 
-#admin-review { border-color: var(--brand); }
+#admin-review { border-color: var(--primary); }
 
 .receipt-preferences { display:grid; gap:.65rem; margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border); }
 .receipt-preferences label { display:flex; align-items:center; gap:.55rem; }
 .receipt-preferences input[type="checkbox"] { width:1.1rem; height:1.1rem; accent-color:var(--primary); }
 .receipt-preferences input[type="text"] { width:100%; max-width:28rem; padding:.7rem; border:1px solid var(--border); border-radius:.55rem; font:inherit; }
 .receipt-preferences button { justify-self:start; }
+
+
+input:focus-visible, a:focus-visible {
+  outline: 3px solid var(--deep);
+  outline-offset: 3px;
+}
+.receipt-preferences input[type="text"]:focus-visible {
+  border-color: var(--deep);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
