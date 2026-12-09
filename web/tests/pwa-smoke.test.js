@@ -190,6 +190,6 @@ test("Firebase Hosting serves the PWA from web with revalidation for update-sens
 test("PWA deployment instructions do not imply the site has already been published", () => {
   const readme = read("README.md");
   assert.match(readme, /firebase deploy --only hosting/);
-  assert.match(readme, /This command has **not** been run/);
+  assert.ok(readme.includes("This command has **not** been run"));
   assert.match(readme, /authorised domains/);
 });
