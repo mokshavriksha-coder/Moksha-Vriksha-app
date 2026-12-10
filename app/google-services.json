@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "143555625416-ocv2ej9fmen72ft00tidk1mog5u4r2es.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.mokshavriksha.mvsksh",
+            "certificate_hash": "eaa4b6258ad914cdc7d25620e164bea7a8db9c9e"
+          }
+        },
+        {
           "client_id": "143555625416-na2970ben6jituha69a8dvs68bq623ao.apps.googleusercontent.com",
           "client_type": 3
         }
