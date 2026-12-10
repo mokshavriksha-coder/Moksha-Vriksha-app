@@ -113,3 +113,14 @@ input:focus-visible, a:focus-visible {
   outline: 3px solid var(--deep);
   outline-offset: 2px;
 }
+
+
+/* Keep the developer credit fully visible on narrow screens and with long Kannada text. */
+footer {
+  width: 100%;
+  padding: 1.25rem max(1rem, env(safe-area-inset-left)) calc(1.25rem + env(safe-area-inset-bottom));
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+footer a { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }

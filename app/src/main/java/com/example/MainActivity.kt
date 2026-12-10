@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apartment
@@ -501,15 +502,16 @@ private fun AuthenticatedAppShell(
               }
             }
             Text(
-              text = "Developed by www.Svanamsofs.com — Vijayapura",
+              text = "Developed by www.svanasofts.com — Vijayapura",
               color = MutedOrangeInk,
               style = MaterialTheme.typography.labelSmall,
               modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .clickable {
-                  developerContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.svanamsofs.com")))
+                  developerContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.svanasofts.com")))
                 }
-                .padding(vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
               textAlign = TextAlign.Center,
             )
           }
