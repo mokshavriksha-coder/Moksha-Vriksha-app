@@ -4,12 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Image
@@ -18,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -186,17 +179,6 @@ private fun GurujiWelcomeScreen(onContinue: () -> Unit) {
     onContinue()
   }
 
-  val pulse = rememberInfiniteTransition(label = "guruji-pulse")
-  val scale by pulse.animateFloat(
-    initialValue = 0.97f,
-    targetValue = 1.03f,
-    animationSpec = infiniteRepeatable(
-      animation = tween(2200, easing = FastOutSlowInEasing),
-      repeatMode = RepeatMode.Reverse,
-    ),
-    label = "portrait-scale",
-  )
-
   Box(
     modifier = Modifier
       .fillMaxSize()
@@ -215,10 +197,9 @@ private fun GurujiWelcomeScreen(onContinue: () -> Unit) {
       Image(
         painter = painterResource(id = R.drawable.guruji_portrait_primary),
         contentDescription = "Guruji",
-        contentScale = ContentScale.Crop,
+        contentScale = ContentScale.Fit,
         modifier = Modifier
-          .size(250.dp)
-          .scale(scale)
+          .size(280.dp)
           .clip(CircleShape),
       )
       Spacer(Modifier.size(28.dp))
