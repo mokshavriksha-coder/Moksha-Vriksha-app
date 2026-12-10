@@ -1147,14 +1147,25 @@ fun SettingsScreen(
         Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-          text = "Developed by www.Svanamsofs.com — Vijayapura",
+          text = "Developed by www.svanamsofts.com — Vijayapura",
           color = MaterialTheme.colorScheme.primary,
           style = MaterialTheme.typography.bodyMedium,
           modifier = Modifier
             .clickable {
-              context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.svanamsofs.com")))
+              context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.svanamsofts.com")))
             }
             .testTag("developer_site_link"),
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+          text = "Open Moksha Vriksha PWA",
+          color = MaterialTheme.colorScheme.primary,
+          style = MaterialTheme.typography.bodyMedium,
+          modifier = Modifier
+            .clickable {
+              context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://gen-lang-client-0934581569.web.app")))
+            }
+            .testTag("pwa_site_link"),
         )
       }
     }
