@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
+import com.example.BuildConfig
 import com.example.R
 import com.example.data.local.DownloadedMediaEntity
 import com.example.media.AudioPlaybackState
@@ -118,6 +119,7 @@ fun MoreMenuScreen(
   onSignOut: () -> Unit,
 ) {
   val strings = AppStringsProvider.forLanguage(language)
+  val context = LocalContext.current
 
   LazyColumn(
     modifier = Modifier
@@ -1138,6 +1140,22 @@ fun SettingsScreen(
           }
         }
       }
+    item {
+      DevotionalCard {
+        Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+          text = "Developed by www.Svanamsofs.com — Vijayapura",
+          color = MaterialTheme.colorScheme.primary,
+          style = MaterialTheme.typography.bodyMedium,
+          modifier = Modifier
+            .clickable {
+              context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.svanamsofs.com")))
+            }
+            .testTag("developer_site_link"),
+        )
+      }
+    }
     }
   }
 }

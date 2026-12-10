@@ -1,6 +1,7 @@
 package com.example
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -339,6 +340,7 @@ private fun AuthenticatedAppShell(
   onConsumedDeepLink: () -> Unit,
   onSignOut: () -> Unit,
 ) {
+  val developerContext = LocalContext.current
   val language by viewModel.language.collectAsStateWithLifecycle()
   val strings = AppStringsProvider.forLanguage(language)
   val config by viewModel.mathaConfig.collectAsStateWithLifecycle()
@@ -516,6 +518,18 @@ private fun AuthenticatedAppShell(
                 }
               }
             }
+            Text(
+              text = "Developed by www.Svanamsofs.com — Vijayapura",
+              color = MutedOrangeInk,
+              style = MaterialTheme.typography.labelSmall,
+              modifier = Modifier
+                .fillMaxWidth()
+                .clickable {
+                  developerContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.svanamsofs.com")))
+                }
+                .padding(vertical = 8.dp),
+              textAlign = TextAlign.Center,
+            )
           }
         },
       ) { innerPadding ->

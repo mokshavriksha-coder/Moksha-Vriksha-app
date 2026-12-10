@@ -73,3 +73,8 @@ The emulator test suite uses the rules source in `firestore.rules`; it does not 
 8. Deploy Hosting and any approved Firestore rules only after review and explicit operational approval.
 
 Never place service-account credentials, private keys or signing secrets in the repository. Never weaken Firestore rules to make a test pass. Do not claim production readiness solely because CI is green.
+
+
+## Project memory and contributor conventions
+
+See [docs/PROJECT_MEMORY.md](docs/PROJECT_MEMORY.md) for the durable product scope, release decisions, implementation boundaries, and working conventions. Update that file when a material project decision changes; do not treat chat history as the only source of project requirements.

@@ -13,7 +13,8 @@
 .skip-link { position:absolute; top:.5rem; left:.5rem; z-index:10; padding:.75rem 1rem; transform:translateY(-160%); background:var(--white); color:var(--ink); border:2px solid var(--primary); border-radius:.5rem; }
 .skip-link:focus { transform:translateY(0); }
 main:focus { outline:none; }
-body { margin: 0; background: var(--white); color: var(--ink); }
+body { min-height: 100vh; display: flex; flex-direction: column; margin: 0; background: var(--white); color: var(--ink); }
+main { flex: 1; }
 .site-header { display:flex; align-items:center; gap:.8rem; padding:1rem clamp(1rem,5vw,3rem); border-bottom:1px solid var(--border); }
 .brand-mark { display:grid; place-items:center; flex:0 0 2.8rem; width:2.8rem; height:2.8rem; border-radius:50%; background:var(--primary); color:var(--ink); font-weight:700; }
 .brand-copy { flex:1; }
@@ -37,6 +38,8 @@ button:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
 .language-toggle { padding:.55rem .8rem; white-space:nowrap; }
 .helper { color:var(--muted); }
 footer { padding:1.5rem; text-align:center; color:var(--muted); border-top:1px solid var(--border); }
+footer a { color:var(--deep); font-weight:700; text-underline-offset:.18em; }
+footer a:hover { color:var(--primary); }
 @media (max-width: 420px) { .site-header { gap:.5rem; padding-inline:.75rem; } .brand-mark { flex-basis:2.3rem; width:2.3rem; height:2.3rem; } .language-toggle { padding:.5rem; } }
 
 .donation-panel { margin:1.5rem 0; padding:1.5rem; border:1px solid var(--border); border-radius:1rem; }
