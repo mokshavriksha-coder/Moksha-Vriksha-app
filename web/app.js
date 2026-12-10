@@ -291,8 +291,10 @@ async function loadAdminReview(user) {
   } catch (error) {
     if (requestId !== adminReviewRequest) return;
     console.error("Could not load admin donation review queue:", error);
-    adminSection.hidden = false;
-    adminStatus.textContent = messages[language].adminError;
+    // Fail closed: a denied/failed admin lookup must never reveal the admin panel.
+    adminSection.hidden = true;
+    adminList.replaceChildren();
+    adminStatus.textContent = "";
   }
 }
 
