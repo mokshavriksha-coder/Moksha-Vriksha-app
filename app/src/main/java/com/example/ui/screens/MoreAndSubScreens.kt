@@ -1094,6 +1094,7 @@ fun SettingsScreen(
   onSelectLanguage: (AppLanguage) -> Unit,
 ) {
   val strings = AppStringsProvider.forLanguage(language)
+  val context = LocalContext.current
 
   LazyColumn(
     modifier = Modifier
@@ -1140,6 +1141,7 @@ fun SettingsScreen(
           }
         }
       }
+    }
     item {
       DevotionalCard {
         Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium)
@@ -1155,7 +1157,6 @@ fun SettingsScreen(
             .testTag("developer_site_link"),
         )
       }
-    }
     }
   }
 }
