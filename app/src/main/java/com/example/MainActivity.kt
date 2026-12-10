@@ -502,14 +502,14 @@ private fun AuthenticatedAppShell(
               }
             }
             Text(
-              text = "Developed by www.svanasofts.com — Vijayapura",
+              text = "Developed by www.svanamsofts.com — Vijayapura",
               color = MutedOrangeInk,
               style = MaterialTheme.typography.labelSmall,
               modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .clickable {
-                  developerContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.svanasofts.com")))
+                  developerContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.svanamsofts.com")))
                 }
                 .padding(horizontal = 12.dp, vertical = 10.dp),
               textAlign = TextAlign.Center,
