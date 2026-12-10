@@ -2,8 +2,11 @@ package com.example.ui.screens
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.util.Log
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -274,6 +277,19 @@ fun AuthScreen(
           }
         }
       }
+
+      Text(
+        text = "Developed by www.Svanamsofs.com — Vijayapura",
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+          .padding(top = 8.dp)
+          .clickable {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.svanamsofs.com")))
+          }
+          .testTag("developer_site_link"),
+        textAlign = TextAlign.Center,
+      )
 
       Text(
         text = "|| ಸರ್ವೇ ಜನಃ ಸುಖಿನೋ ಭವಂತು ||",
